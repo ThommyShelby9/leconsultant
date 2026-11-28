@@ -92,7 +92,7 @@ class AutoriteController extends Controller
 
     //Modifier
     function edit($id){
-        $auto = Autorite::find($id);
+        $auto = Autorite::findOrFail($id);
 
         return view('adminView.autorite.edit', ['autorite'=>$auto]);
     }
@@ -100,7 +100,7 @@ class AutoriteController extends Controller
     //Sauvegarder les modif
     function edit_save(Request $req){
 
-        $au = Autorite::find($req['id']);
+        $au = Autorite::findOrFail($req['id']);
 
         if($req['photo'] == null){
 

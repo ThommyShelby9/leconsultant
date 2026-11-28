@@ -1,152 +1,29 @@
-@extends('layout.adminLayout.template')
-<!-- Scripts de Bootstrap (inclut Popper.js et Bootstrap JS) -->
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
-
-
-@section('titre-site')
-<title>Leconsultant| Offres</title>
-@endsection
-
-@section('titre')
-<div class="row mb-2">
-    <div class="col-sm-6">
-        <h1 class="m-0 text-dark">AJouter une nouvelle offre</h1>
-    </div>
-
-    <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="{{ route('admin.home') }}">Acceuil</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.offre.list') }}">Les offres</a></li>
-            <li class="breadcrumb-item active">Liste</li>
-        </ol>
-    </div>
-</div>
-@endsection
-
-@section('contenu')
-
-<div class="row">
-    <div class="col-12 mb-4">
-        <a href="{{Route('admin.offre.new')}}">
-            <button class="btn btn-primary px-3">Publier un appel d'offre</button>
-        </a>
-    </div>
-    <div class="col-lg-12 mt-3">
-        @if(Session::get('msg-success'))
-        <div class="alert">
-            <div class="alert alert-success" role="alert">
-                <strong>{{ Session::get('msg-success') }}</strong>
-            </div>
-        </div>
-        @endif
-    </div>
-
-    <div class="col-lg-12">
-        <div class="card card-navy">
-            <div class="card-header ">
-                <h3 class="card-title">Liste des offres publiées</h3>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-                <table id="example1" class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>Reference</th>
-                            <th>Titre</th>
-                            <th>Categorie</th>
-                            <th>Autorite C.</th>
-                            <th>Date Pub.</th>
-                            <th>Date Exp.</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($offres as $item)
-                        <tr>
-                            <td>{{$item->reference}}</td>
-                            <td>
-                                {{ Str::substr($item->titre , 0, 60).' [...]'  }}
-                            </td>
-                            <td>{{$item->categTitle}}</td>
-                            <td>
-                                {{ Str::substr($item->autName, 0, 25).' [...]'  }} <br> <b>{{$item->autAbre}}</b>
-                            </td>
-                            <td>
-                                {{ $item->datePublication }}
-                            </td>
-                            <td> {{$item->dateExpiration}}</td>
-                            <td>
-                                <a href="{{ route('admin.offre.see', $item->id) }}">
-                                    <button class="btn btn-warning" title="Voir une offre">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </button>
-                                </a>
-                                <a href="{{ route('admin.offre.edit', $item->id) }}">
-                                    <button class="btn btn-primary" title="Modifier une offre">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                </a>
-
-                                <!-- Bouton de suppression -->
-                                <button class="btn btn-danger" title="Supprimer une offre" data-bs-toggle="modal" data-bs-target="#deleteModal{{ $item->id }}">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-
-                                <!-- Modal de confirmation -->
-                                <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $item->id }}" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="deleteModalLabel{{ $item->id }}">Confirmation de Suppression</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                Êtes-vous sûr de vouloir supprimer cette offre ? Cette action est irréversible.
-                                            </div>
-                                            <div class="modal-footer">
-                                                <form action="{{ route('admin.offre.delete', $item->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                                                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.card-body -->
-        </div>
-    </div>
-</div>
-@endsection
-
-@section('code')
-<script>
-    $(function() {
-        $("#example1").DataTable({
-            "responsive": true,
-            "autoWidth": false,
-        });
-        $('#example2').DataTable({
-            "paging": true,
-            "lengthChange": false,
-            "searching": false,
-            "ordering": true,
-            "info": true,
-            "autoWidth": false,
-            "responsive": true,
-            "language": {
-                "url": "//cdn.datatables.net/plug-ins/9dcbecd42ad/i18n/French.json"
-            },
-        });
-    });
-</script>
+@extends('layouts.admin')
+@section('title', 'Appels d\'offres')
+@section('content')
+    <div class="page-title"><h1>Appels d'offres</h1><a class="btn btn-red" href="{{ route('admin.offre.new') }}">Publier une offre</a></div>
+    <form class="toolbar" method="GET">
+        <input class="input" name="q" value="{{ request('q') }}" placeholder="Titre ou référence" style="min-width:260px">
+        <select class="input" name="etat"><option value="">Toutes</option><option value="cours" @selected(request('etat') === 'cours')>En cours</option><option value="closes" @selected(request('etat') === 'closes')>Closes</option></select>
+        <button class="btn btn-primary btn-sm" type="submit">Filtrer</button>
+    </form>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Offre</th><th>Autorité</th><th>Zone</th><th>Clôture</th><th>Alertes</th><th></th></tr></thead>
+        <tbody>@forelse ($offres as $o)
+            @php($close = \Carbon\Carbon::parse($o->dateExpiration)->endOfDay()->isPast())
+            <tr>
+                <td style="max-width:420px"><strong>{{ \Illuminate\Support\Str::limit($o->titre, 110) }}</strong><div class="muted small">Réf. {{ $o->reference }} · publiée le {{ \Carbon\Carbon::parse($o->datePublication)->translatedFormat('d M Y') }}</div></td>
+                <td class="small">{{ $o->autName }}</td>
+                <td class="small">{{ $o->zone ?: '—' }}</td>
+                <td>@if ($close)<span class="badge badge-gray">Close</span>@else{{ \Carbon\Carbon::parse($o->dateExpiration)->translatedFormat('d M Y') }}@endif</td>
+                <td>@if ($o->alerted_at)<span class="badge badge-green">Traitées</span>@else<span class="badge badge-amber">En attente</span>@endif</td>
+                <td><div class="row-actions">
+                    <a class="btn btn-outline btn-sm" href="{{ route('admin.offre.see', $o->id) }}">Voir</a>
+                    <a class="btn btn-outline btn-sm" href="{{ route('admin.offre.edit', $o->id) }}">Modifier</a>
+                    <form method="POST" action="{{ route('admin.offre.delete', $o->id) }}" data-confirm="Supprimer définitivement cette offre et son dossier ?">@csrf @method('DELETE')<button class="btn btn-sm" type="submit" style="color:var(--red-strong)">Supprimer</button></form>
+                </div></td>
+            </tr>
+        @empty<tr><td colspan="6" class="empty">Aucune offre.</td></tr>@endforelse</tbody>
+    </table></div>
+    {{ $offres->links('includes.pagination') }}
 @endsection

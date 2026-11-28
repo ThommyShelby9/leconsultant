@@ -13,8 +13,9 @@ use App\Models\Formation;
 class FormationController extends Controller
 {
     function store(){
-        $form = DB::table('formations')
-        ->get([ 'id', 'niveau', 'titre', 'dureeNbre', 'dureeMode', 'prix', 'firstDate', 'firstTime', 'dateExpiration']);
+        $form = DB::table('formations')->orderByDesc('firstDate')
+            ->get(['id', 'niveau', 'titre', 'dureeNbre', 'dureeMode', 'prix', 'firstDate', 'firstTime', 'dateExpiration', 'nbrePlace',
+                DB::raw('(select count(*) from formationtickets t where t.formation_id = formations.id) as inscrits')]);
 
         return view('adminView.formation.liste', ['formations'=>$form]);
     }
@@ -41,6 +42,7 @@ class FormationController extends Controller
             'confName'=>['required', 'string'],
             'confPoste'=>['nullable', 'string', 'max:100'],
             'source'=>['required', 'string'],
+            'image'=>['nullable', 'image', 'max:2048'],
 
         ]);
 
@@ -68,7 +70,8 @@ class FormationController extends Controller
         $form->confName = $req['confName'];
         $form->confPost = $req['confPoste'];
         $form->source = $req['source'];
-        $form->imageForm = $img[$rand_img];
+        // Image envoyée par l'équipe, sinon une des images par défaut.
+        $form->imageForm = $req->hasFile('image') ? $req->file('image')->store('formation-img', 'public') : $img[$rand_img];
 
         $form->save();
 
@@ -77,7 +80,7 @@ class FormationController extends Controller
     }
 
     function editer($id){
-        $form = Formation::find($id);
+        $form = Formation::findOrFail($id);
         return view('adminView.formation.edit' , ['formation'=>$form]);
     }
     function saveEdit(Request $req){
@@ -99,10 +102,14 @@ class FormationController extends Controller
             'confName'=>['required', 'string'],
             'confPoste'=>['nullable', 'string', 'max:100'],
             'source'=>['required', 'string'],
+            'image'=>['nullable', 'image', 'max:2048'],
 
         ]);
 
-        $form = Formation::find($req['id']);
+        $form = Formation::findOrFail($req['id']);
+        if ($req->hasFile('image')) {
+            $form->imageForm = $req->file('image')->store('formation-img', 'public');
+        }
 
         $form->niveau = $req['niveau'];
         $form->titre = $req['titre'];
@@ -127,13 +134,13 @@ class FormationController extends Controller
     }
 
     function voir($id){
-        $form = Formation::find($id);
+        $form = Formation::findOrFail($id);
         return view('adminView.formation.see' , ['formation'=>$form]);
     }
 
     function participant($id){
 
-        $formInfo = Formation::find($id);
+        $formInfo = Formation::findOrFail($id);
 
         $nbreP = DB::table('formationtickets')->where('formation_id', $id)->count();
 
@@ -144,7 +151,7 @@ class FormationController extends Controller
         ->join('formations', 'formationtickets.formation_id', 'formations.id')
         ->join('users', 'formationtickets.user_id', 'users.id')
         ->where('formationtickets.formation_id', $id)
-        ->get(['formationtickets.*', 'users.*']);
+        ->get(['formationtickets.idTransaction', 'formationtickets.dateTicket', 'users.email', 'users.nom', 'users.prenoms', 'users.nomSociete', 'users.telephone', 'users.telephoneSociete']);
 
 
         return view('adminView.formation.participant' , ['formation'=>$formInfo , 'nbreTicket'=>$nbreP, 'participants'=>$form]);

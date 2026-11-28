@@ -38,7 +38,7 @@ class TypeController extends Controller
     }
 
     function editer($id){
-        return view('adminView.type.edit', ['type'=> Type::find($id) ]);
+        return view('adminView.type.edit', ['type'=> Type::findOrFail($id) ]);
     }
     function saveEdit(Request $req){
 
@@ -48,7 +48,7 @@ class TypeController extends Controller
             'titre'=>['required' , 'string' , 'max:40'],
         ]);
 
-        $type = Type::find($req['id']);
+        $type = Type::findOrFail($req['id']);
         $type->useFor = $req['useFor'];
         $type->title = $req['titre'];
         $type->save();

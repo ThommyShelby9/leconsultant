@@ -1,168 +1,20 @@
-@extends('layout.adminLayout.template')
-
-@section('titre-site')
-<title>Leconsultant| Clients</title>
-@endsection
-
-@section('titre')
-<div class="row mb-2">
-    <div class="col-sm-6">
-        <h1 class="m-0 text-dark">Les Clients</h1>
-    </div>
-
-    <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
-            <li class="breadcrumb-item"><a href="{{ route('admin.home') }}">Acceuil</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('admin.client.list') }}">Clients</a></li>
-            <li class="breadcrumb-item active">Liste</li>
-        </ol>
-    </div>
-</div>
-@endsection
-
-
-@section('contenu')
-
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card card-navy">
-            <div class="card-header">
-                <h3 class="card-title">Les Clients de Type Physique</h3>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-                <table id="physique" class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>Nom</th>
-                            <th>Prenoms</th>
-                            <th>Telephone</th>
-                            <th>Email</th>
-                            <th>Adresse</th>
-                            <th>Compte verif.</th>
-                            <th>Compte Actif</th>
-                            <th>Abonnement</th>
-                        </tr>
-
-                    </thead>
-                    <tbody>
-                        @foreach ($userPhys as $item)
-                        <tr>
-                            <td>{{$item->nom}}</td>
-                            <td>{{$item->prenoms}}</td>
-                            <td>{{$item->telephone}}</td>
-                            <td>{{$item->email}}</td>
-                            <td>{{$item->adresse}}</td>
-                            <td>
-                                @if($item->email_verified_at != null)
-                                    <span class="badge bg-primary px-3">Vérifié</span>
-                                @else
-                                    <span class="badge bg-warning px-3">Non Verifié</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($item->isActif ==1 )
-                                    <span class="badge bg-success px-3">Actif</span>
-                                @elseif($item->isActif ==2)
-                                    <span class="badge bg-danger px-3">Non Actif</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if( $item->situation == "Mode Gratuit")
-                                <span class="badge bg-orange px-3">{{$item->situation}}</span>
-                                @elseif($item->situation == "Mode Essaie")
-                                <span class="badge bg-secondary px-3">{{$item->situation}}</span>
-                                @else
-                                <span class="badge text-success px-3">{{$item->situation}}</span>
-                                @endif
-
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.card-body -->
-        </div>
-    </div>
-
-    <div class="col-lg-12">
-        <div class="card card-navy">
-            <div class="card-header">
-                <h3 class="card-title">Les Clients de Type Morale</h3>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-                <table id="morale" class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>Type de Societe</th>
-                            <th>Dénomination</th>
-                            <th>Telephone</th>
-                            <th>Email</th>
-                            <th>Compte verif.</th>
-                            <th>Compte Actif</th>
-                            <th>Abonnement</th>
-                        </tr>
-
-                    </thead>
-                    <tbody>
-                        @foreach ($userMor as $item)
-                        <tr>
-                            <td>{{$item->typeSociete}}</td>
-                            <td>{{$item->nomSociete}}</td>
-                            <td>{{$item->telephoneSociete}}</td>
-                            <td>{{$item->email}}</td>
-                            <td>
-                                @if($item->email_verified_at != null)
-                                    <span class="badge bg-primary px-3">Vérifié</span>
-                                @else
-                                    <span class="badge bg-warning px-3">Non Verifié</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($item->isActif ==1 )
-                                    <span class="badge bg-success px-3">Actif</span>
-                                @elseif($item->isActif ==2)
-                                    <span class="badge bg-danger px-3">Non Actif</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if( $item->situation == "Mode Gratuit")
-                                <span class="badge bg-orange px-3">{{$item->situation}}</span>
-                                @elseif($item->situation == "Mode Essaie")
-                                <span class="badge bg-secondary px-3">{{$item->situation}}</span>
-                                @else
-                                <span class="badge text-success px-3">{{$item->situation}}</span>
-                                @endif
-
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.card-body -->
-        </div>
-    </div>
-
-
-</div>
-@endsection
-
-
-@section('code')
-<script>
-    $(function () {
-        $("#physique").DataTable({
-            "responsive": true,
-            "autoWidth": false,
-        });
-        $('#morale').DataTable({
-            "autoWidth": false,
-            "responsive": true,
-        });
-    });
-
-</script>
+@extends('layouts.admin')
+@section('title', 'Clients')
+@section('content')
+    @php($all = collect($userPhys)->merge($userMor)->sortByDesc('created_at'))
+    @php($subs = DB::table('abonnements')->where('dateFin', '>=', now())->where(fn ($q) => $q->where('stop', false)->orWhereNull('stop'))->groupBy('idUser')->selectRaw('idUser, max(dateFin) as fin')->pluck('fin', 'idUser'))
+    <div class="page-title"><h1>Clients</h1><span class="muted">{{ $all->count() }} compte(s) · {{ $subs->count() }} abonné(s)</span></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Client</th><th>Contact</th><th>Inscription</th><th>Abonnement</th><th>Compte</th><th></th></tr></thead>
+        <tbody>@forelse ($all as $u)
+            <tr>
+                <td><strong>{{ $u->typeActor == 2 ? $u->nomSociete : trim($u->prenoms . ' ' . $u->nom) }}</strong><div class="muted small">{{ $u->typeActor == 2 ? ($u->typeSociete ?: 'Entreprise') : 'Particulier' }}</div></td>
+                <td class="small">{{ $u->email }}<div class="muted">{{ ($u->typeActor == 2 ? $u->telephoneSociete : null) ?: $u->telephone }}</div></td>
+                <td class="small">{{ $u->created_at ? \Carbon\Carbon::parse($u->created_at)->translatedFormat('d M Y') : '—' }}</td>
+                <td>@if (isset($subs[$u->id]))<span class="badge badge-green">jusqu'au {{ \Carbon\Carbon::parse($subs[$u->id])->translatedFormat('d M Y') }}</span>@else<span class="badge badge-gray">Aucun</span>@endif</td>
+                <td>@if ((int) $u->isActif === 1)<span class="badge badge-green">Actif</span>@else<span class="badge badge-red">Désactivé</span>@endif</td>
+                <td><form method="POST" action="{{ route('admin.client.toggle', $u->id) }}" data-confirm="{{ (int) $u->isActif === 1 ? 'Désactiver ce client ? Il ne pourra plus se connecter ni recevoir d\'alertes.' : 'Réactiver ce client ?' }}">@csrf<button class="btn btn-sm {{ (int) $u->isActif === 1 ? '' : 'btn-outline' }}" style="{{ (int) $u->isActif === 1 ? 'color:var(--red-strong)' : '' }}">{{ (int) $u->isActif === 1 ? 'Désactiver' : 'Réactiver' }}</button></form></td>
+            </tr>
+        @empty<tr><td colspan="6" class="empty">Aucun client.</td></tr>@endforelse</tbody>
+    </table></div>
 @endsection

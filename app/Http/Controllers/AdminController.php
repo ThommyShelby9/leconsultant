@@ -34,7 +34,9 @@ class AdminController extends Controller
 
     function block($id){
 
-        $admin = Administrateur::find($id);
+        // Un collaborateur ne peut pas se bloquer lui-même.
+        abort_if((int) $id === (int) auth('admin')->id(), 403, 'Vous ne pouvez pas bloquer votre propre compte.');
+        $admin = Administrateur::findOrFail($id);
         $admin->isActif = 0;
         $admin->save();
 
@@ -43,7 +45,7 @@ class AdminController extends Controller
     }
     function unblock($id){
 
-        $admin = Administrateur::find($id);
+        $admin = Administrateur::findOrFail($id);
         $admin->isActif = 1;
         $admin->save();
 
@@ -52,19 +54,19 @@ class AdminController extends Controller
     }
 
     function modifier($id){
-        $admin = Administrateur::find($id);
+        $admin = Administrateur::findOrFail($id);
         return view('adminView.colab.edit',['admin'=>$admin]);
     }
 
     function modifierSave(Request $req){
 
         $req->validate([
-            'role'=>['required',  'numeric'],
+            'role'=>['required', 'in:1,2,3'],
             'pseudo'=> ['required' , 'string' , 'max:60'],
             'id'=>['required' , 'numeric', 'min:1' ],
         ]);
 
-        $admin = Administrateur::find($req['id']);
+        $admin = Administrateur::findOrFail($req['id']);
         $admin->name = $req['pseudo'];
         $admin->role = $req['role'];
         $admin->save();
@@ -84,12 +86,12 @@ class AdminController extends Controller
     function saveColab(Request $req){
 
         $req->validate([
-            'role'=>['required',  'numeric'],
+            'role'=>['required', 'in:1,2,3'],
             'pseudo'=> ['required' , 'string' , 'max:60'],
-            'email'=>['required' , 'string' ],
-            'mdp'=> ['required' , 'string' ],
-            'mdp1'=> ['required' , 'string'],
-        ]);
+            'email'=>['required' , 'email', 'max:255', 'unique:administrateurs,email'],
+            'mdp'=> ['required' , 'string', 'min:10', 'regex:/[a-zA-Z]/', 'regex:/[0-9]/'],
+            'mdp1'=> ['required' , 'same:mdp'],
+        ], ['mdp1.same' => 'Les deux mots de passe ne correspondent pas.', 'mdp.regex' => 'Le mot de passe doit contenir au moins une lettre et un chiffre.']);
 
         if( $req['mdp'] == $req['mdp1']){
 

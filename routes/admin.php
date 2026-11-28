@@ -182,12 +182,12 @@ Route::prefix('admin')->name('admin.')->group(function(){
             ->middleware('auth:admin')
             ->name('colab.edit.save');
 
-        Route::get('block/{id}', [AdminController::class , 'block'] )
+        Route::post('block/{id}', [AdminController::class , 'block'] )
             ->middleware('auth:admin')
             ->name('colab.block')
             ->where("id","[0-9]+");
 
-        Route::get('unblock/{id}', [AdminController::class , 'unblock'] )
+        Route::post('unblock/{id}', [AdminController::class , 'unblock'] )
             ->middleware('auth:admin')
             ->name('colab.unblock')
             ->where("id","[0-9]+");
@@ -280,6 +280,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
             ->name('offre.see')
             ->where("id","[0-9]+");
         
+        Route::get('fichier/{id}', [OffreController::class, 'fichier'])->middleware('auth:admin')->name('offre.fichier');
         Route::delete('/admin/offre/delete/{id}', [OffreController::class, 'delete'])
         ->middleware('auth:admin')
         ->name('offre.delete');
@@ -349,11 +350,11 @@ Route::prefix('admin/site-web')->name('adminSite.')->middleware(['auth:admin', '
     ->middleware('auth:admin')
     ->name('services.edit.save');
 
-    Route::get('/hidden-service/{id}', [PageserviceController::class, 'cacher'] )
+    Route::post('/hidden-service/{id}', [PageserviceController::class, 'cacher'] )
     ->middleware('auth:admin')
     ->name('hide.service');
 
-    Route::get('/show-service/{id}', [PageserviceController::class, 'montrer'] )
+    Route::post('/show-service/{id}', [PageserviceController::class, 'montrer'] )
     ->middleware('auth:admin')
     ->name('show.service');
 

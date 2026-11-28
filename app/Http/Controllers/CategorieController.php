@@ -47,14 +47,14 @@ class CategorieController extends Controller
 
     //Modifier
     function edit($id){
-        $categ = Categorie::find($id);
+        $categ = Categorie::findOrFail($id);
 
         return view('adminView.categorieAC.edit', ['categorie'=>$categ]);
     }
 
     //Sauvegarder les modif
     function edit_save(Request $req){
-       $categ =  Categorie::find($req['id']);
+       $categ =  Categorie::findOrFail($req['id']);
 
        $req->validate([
         'title'=>['required',  'string' , 'max:20'],

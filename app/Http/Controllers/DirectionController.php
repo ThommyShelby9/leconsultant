@@ -35,7 +35,7 @@ class DirectionController extends Controller
 
         $directions = DB::table('directions')->where('aut_id', $idAutorite )->get();
 
-        return view('adminView.direction..page', ['info'=>$info , 'directions'=>$directions]);
+        return view('adminView.direction.page', ['info'=>$info , 'directions'=>$directions]);
 
     }
 
@@ -82,7 +82,7 @@ class DirectionController extends Controller
     }
 
     function modifierDirection($id){
-        $direc= Direction::find($id);
+        $direc= Direction::findOrFail($id);
         return view('adminView.direction.edit',['direction'=>$direc]);
     }
 
@@ -95,7 +95,7 @@ class DirectionController extends Controller
         ]);
 
 
-        $direc = Direction::find($req['id']);
+        $direc = Direction::findOrFail($req['id']);
         $direc->aut_id = $req['autorite'];
         $direc->name = $req['nom'];
         $direc->abreviation = $req['abrev'];

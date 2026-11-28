@@ -56,7 +56,7 @@ class PageserviceController extends Controller
     }
 
     function editer($id){
-        $serv = Pageservice::find($id);
+        $serv = Pageservice::findOrFail($id);
         return view('adminView.site_web.services.edit', ['service'=>$serv]) ;
     }
 
@@ -84,7 +84,7 @@ class PageserviceController extends Controller
         }
 
 
-        $serv = Pageservice::find($req['id']);
+        $serv = Pageservice::findOrFail($req['id']);
 
         $serv->titre = $req['titre'];
         $serv->description =$req['description'];
@@ -109,7 +109,7 @@ class PageserviceController extends Controller
 
     function cacher($id){
 
-        $serv = Pageservice::find($id);
+        $serv = Pageservice::findOrFail($id);
         $serv->statut = False;
         $serv->save();
         return redirect()->route('adminSite.services.list')->with('msg-edit', 'Service bien modifié');
@@ -117,7 +117,7 @@ class PageserviceController extends Controller
 
     function montrer($id){
 
-        $serv = Pageservice::find($id);
+        $serv = Pageservice::findOrFail($id);
         $serv->statut = True;
         $serv->save();
         return redirect()->route('adminSite.services.list')->with('msg-edit', 'Service bien modifié');
