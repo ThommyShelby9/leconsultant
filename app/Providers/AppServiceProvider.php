@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('les_categories', $categ );
         });
 
-        view()->composer(['adminView.offre.*' , 'userView.alerte.create' , 'userView.offre' ,  'userView.offreRecherche'], function ($view)
+        view()->composer(['adminView.offre.*' , 'userView.alerte.create'], function ($view)
         {
             $mar = DB::table('types')->where('useFor','marche')->get(['id', 'title']);
             $view->with('les_types_marches', $mar );
