@@ -21,18 +21,25 @@
                     <div class="hint">Séparez les mots par des virgules : vous recevez les offres dont le titre contient au moins l'un d'eux.</div>
                 </div>
 
-                @foreach ([['domaines', 'Domaines d\'activité', $domaines, 'title'], ['marches', 'Types de marché', $marches, 'title'], ['zones', 'Zones', $zones, 'nom'], ['ac', 'Autorités contractantes', $autorites, 'name'], ['sources', 'Sources', $sources, 'title']] as [$name, $label, $items, $col])
-                    @if ($items->isNotEmpty())
-                        <fieldset class="field" style="border:0;padding:0;margin:0">
-                            <legend style="font-weight:600;color:var(--ink);margin-bottom:8px">{{ $label }}</legend>
-                            <div class="choices">
-                                @foreach ($items as $item)
-                                    <label class="choice"><input type="checkbox" name="{{ $name }}[]" value="{{ $item->id }}" @checked(in_array($item->id, old($name, $draft[$name] ?? [])))><span>{{ $item->$col }}</span></label>
-                                @endforeach
-                            </div>
-                        </fieldset>
-                    @endif
+                @foreach ([['natures', 'Nature du marché', $natures, null], ['domaines', 'Domaines d\'activité', $domaines, 'title'], ['zones', 'Zones', $zones, 'nom']] as [$name, $label, $items, $col])
+                    @include('flow._chips')
                 @endforeach
+
+                <details @if (array_filter(array_intersect_key($draft, array_flip(['procedures', 'marches', 'ac', 'portees', 'financements', 'sources', 'montant_min', 'mpme_seulement'])))) open @endif style="border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+                    <summary style="cursor:pointer;font-weight:700;color:var(--blue)">Critères avancés (procédure, autorité, financement, montant…)</summary>
+                    <div class="form-grid" style="margin-top:16px">
+                        @foreach ([['procedures', 'Procédure de passation', $procedures, null], ['marches', 'Types de marché', $marches, 'title'], ['ac', 'Autorités contractantes', $autorites, 'name'],
+                                   ['portees', 'Portée', $portees, null], ['financements', 'Financement', $financements, null], ['sources', 'Sources', $sources, 'title']] as [$name, $label, $items, $col])
+                            @include('flow._chips')
+                        @endforeach
+                        <div class="grid grid-2" style="gap:16px">
+                            <div class="field"><label for="montant_min">Montant estimé minimum (F CFA)</label>
+                                <input class="input" id="montant_min" name="montant_min" type="number" min="0" step="1000000" value="{{ old('montant_min', $draft['montant_min'] ?? '') }}" placeholder="Ex. : 50000000">
+                                <div class="hint">Les offres qui ne publient pas de montant restent incluses.</div></div>
+                            <label class="check" style="align-self:center"><input type="checkbox" name="mpme_seulement" value="1" @checked(old('mpme_seulement', $draft['mpme_seulement'] ?? false))> Seulement les marchés avec mesures en faveur des MPME</label>
+                        </div>
+                    </div>
+                </details>
 
                 <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px">
                     <button class="btn btn-red" type="submit">{{ auth()->check() ? 'Enregistrer l\'alerte' : 'Continuer' }}</button>

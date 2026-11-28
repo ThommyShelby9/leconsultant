@@ -139,6 +139,22 @@ class OffreController extends Controller
             'heureOuv' => ['required', 'date_format:H:i'],
             'dateExp' => ['required', 'date', 'before_or_equal:dateOuv'],
             'fichier' => [$creation ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:10240'],
+            // Mentions de l'avis (loi 2020-26, art. 29 et 48)
+            'nature' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\MarchesPublics::NATURES))],
+            'procedure' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\MarchesPublics::PROCEDURES))],
+            'portee' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\MarchesPublics::PORTEES))],
+            'financement_type' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\MarchesPublics::FINANCEMENTS))],
+            'financement' => ['nullable', 'string', 'max:255'],
+            'montant_estime' => ['nullable', 'integer', 'min:0'],
+            'caution' => ['nullable', 'string', 'max:255'],
+            'prix_dossier' => ['nullable', 'integer', 'min:0'],
+            'nb_lots' => ['nullable', 'integer', 'min:1', 'max:500'],
+            'lots' => ['nullable', 'string', 'max:5000'],
+            'validite_offres' => ['nullable', 'integer', 'min:1', 'max:730'],
+            'heure_limite' => ['nullable', 'date_format:H:i'],
+            'lieu_consultation' => ['nullable', 'string', 'max:2000'],
+            'reserve_mpme' => ['nullable', 'boolean'],
+            'source_url' => ['nullable', 'url', 'max:500'],
         ], [
             'dateExp.before_or_equal' => 'La date de clôture doit précéder (ou égaler) la date d\'ouverture des plis.',
             'marche.required' => 'Choisissez au moins un type de marché.',
@@ -159,6 +175,11 @@ class OffreController extends Controller
         $offre->domaine_activity = $d['domaineActivite'];
         $offre->localite_id = $d['zone'] ?? null;
         $offre->source_id = $d['source'] ?? null;
+        foreach (['nature', 'procedure', 'portee', 'financement_type', 'financement', 'montant_estime', 'caution', 'prix_dossier', 'nb_lots', 'lots',
+                  'validite_offres', 'heure_limite', 'lieu_consultation', 'source_url'] as $f) {
+            $offre->$f = ($d[$f] ?? '') === '' ? null : $d[$f];
+        }
+        $offre->reserve_mpme = (bool) ($d['reserve_mpme'] ?? false);
     }
 
     private function syncMarches(int $offreId, array $ids): void

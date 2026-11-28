@@ -67,7 +67,8 @@
                                     <div class="offer-org">{{ $item->autName }}</div>
                                 </div>
                                 <div class="badges">
-                                    @if ($item->typeTitle)<span class="badge">{{ $item->typeTitle }}</span>@endif
+                                    @if ($item->procedure)<span class="badge">{{ \App\Support\MarchesPublics::PROCEDURES[$item->procedure] ?? $item->procedure }}</span>@elseif ($item->typeTitle)<span class="badge">{{ $item->typeTitle }}</span>@endif
+                                    @if ($item->portee === 'international')<span class="badge badge-amber">International</span>@endif
                                     @if ($closing->lte(now()->addDays(3)))<span class="badge badge-red">Clôture proche</span>@endif
                                 </div>
                                 <div class="offer-title" title="{{ $item->titre }}">{{ $item->titre }}</div>
@@ -86,10 +87,21 @@
                                     <dl style="display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0">
                                         <dt class="muted">Référence</dt><dd style="margin:0">{{ $item->reference }}</dd>
                                         <dt class="muted">Type</dt><dd style="margin:0">{{ $item->typeTitle ?: '—' }}</dd>
+                                        @php($mp = \App\Support\MarchesPublics::class)
+                                        @if ($item->nature)<dt class="muted">Nature</dt><dd style="margin:0">{{ $mp::NATURES[$item->nature] ?? $item->nature }}</dd>@endif
+                                        @if ($item->procedure)<dt class="muted">Procédure</dt><dd style="margin:0">{{ $mp::PROCEDURES[$item->procedure] ?? $item->procedure }}{{ $item->portee ? ' · ' . ($mp::PORTEES[$item->portee] ?? '') : '' }}</dd>@endif
+                                        @if ($item->financement)<dt class="muted">Financement</dt><dd style="margin:0">{{ $item->financement }}</dd>@endif
+                                        @if ($item->montant_estime)<dt class="muted">Montant estimé</dt><dd style="margin:0">{{ number_format((int) $item->montant_estime, 0, ',', ' ') }} F CFA</dd>@endif
+                                        @if ($item->caution)<dt class="muted">Caution</dt><dd style="margin:0">{{ $item->caution }}</dd>@endif
+                                        @if ($item->prix_dossier)<dt class="muted">Prix du dossier</dt><dd style="margin:0">{{ number_format((int) $item->prix_dossier, 0, ',', ' ') }} F CFA</dd>@endif
+                                        @if ($item->nb_lots)<dt class="muted">Lots</dt><dd style="margin:0;white-space:pre-line">{{ $item->nb_lots }} lot(s){{ $item->lots ? "\n" . $item->lots : '' }}</dd>@endif
+                                        @if ($item->validite_offres)<dt class="muted">Validité des offres</dt><dd style="margin:0">{{ $item->validite_offres }} jours</dd>@endif
+                                        @if ($item->reserve_mpme)<dt class="muted">MPME</dt><dd style="margin:0">Mesures en faveur des micro, petites et moyennes entreprises</dd>@endif
+                                        @if ($item->lieu_consultation)<dt class="muted">Retrait du dossier</dt><dd style="margin:0;white-space:pre-line">{{ $item->lieu_consultation }}</dd>@endif
                                         <dt class="muted">Zone</dt><dd style="margin:0">{{ $item->zone ?: '—' }}</dd>
                                         <dt class="muted">Source</dt><dd style="margin:0">{{ $item->source ?: '—' }}</dd>
                                         <dt class="muted">Publiée le</dt><dd style="margin:0">{{ \Carbon\Carbon::parse($item->datePublication)->translatedFormat('d M Y') }}</dd>
-                                        <dt class="muted">Clôture</dt><dd style="margin:0"><strong>{{ $closing->translatedFormat('d M Y') }}</strong></dd>
+                                        <dt class="muted">Clôture</dt><dd style="margin:0"><strong>{{ $closing->translatedFormat('d M Y') }}{{ $item->heure_limite ? ' à ' . $item->heure_limite : '' }}</strong></dd>
                                         <dt class="muted">Lieu de dépôt</dt><dd style="margin:0">{{ $item->lieu_depot ?: '—' }}</dd>
                                         <dt class="muted">Ouverture des plis</dt><dd style="margin:0">{{ $item->dateOuverture ? \Carbon\Carbon::parse($item->dateOuverture)->translatedFormat('d M Y') : '—' }}{{ $item->heureOuverture ? ' à ' . substr($item->heureOuverture, 0, 5) : '' }}</dd>
                                     </dl>

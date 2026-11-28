@@ -10,7 +10,9 @@ use Illuminate\Support\Str;
  *  - domaines : domaine d'activité de l'offre (domaine_activity) ;
  *  - marches  : un des types de marché de l'offre (offre_type) ;
  *  - ac       : autorité contractante ; localites : zone ; sources : source de publication ;
- *  - mots_cles: au moins un mot-clé (séparés par des virgules) présent dans le titre, sans tenir compte des accents.
+ *  - mots_cles: au moins un mot-clé (séparés par des virgules) présent dans le titre, sans tenir compte des accents ;
+ *  - natures, procedures, portees, financements : catégories du code des marchés publics (MarchesPublics) ;
+ *  - montant_min : montant estimé minimum (une offre sans montant publié n'est pas écartée) ; mpme_seulement.
  */
 class AlertMatcher
 {
@@ -32,6 +34,20 @@ class AlertMatcher
             return false;
         }
         if (($s = $ids($alerte->sources ?? null)) && !in_array((int) ($offre->source_id ?? 0), $s, true)) {
+            return false;
+        }
+        // Critères du code des marchés publics (listes de clés texte).
+        $keys = fn ($v) => array_values(array_filter((array) (is_string($v) ? (json_decode($v, true) ?? []) : ($v ?? []))));
+        foreach (['natures' => 'nature', 'procedures' => 'procedure', 'portees' => 'portee', 'financements' => 'financement_type'] as $crit => $col) {
+            if (($k = $keys($alerte->$crit ?? null)) && !in_array((string) ($offre->$col ?? ''), $k, true)) {
+                return false;
+            }
+        }
+        // Montant minimum : seulement si l'offre publie un montant estimé (sinon elle n'est pas écartée).
+        if (!empty($alerte->montant_min) && !empty($offre->montant_estime) && (int) $offre->montant_estime < (int) $alerte->montant_min) {
+            return false;
+        }
+        if (!empty($alerte->mpme_seulement) && empty($offre->reserve_mpme)) {
             return false;
         }
         $mots = array_filter(array_map(fn ($w) => self::norm($w), explode(',', (string) ($alerte->mots_cles ?? ''))));

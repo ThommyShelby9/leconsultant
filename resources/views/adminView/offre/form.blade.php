@@ -24,6 +24,14 @@
             <div class="field"><label for="source">Source</label>
                 <select class="input" id="source" name="source"><option value="">Non précisée</option>@foreach ($sources as $s)<option value="{{ $s->id }}" @selected($sel('source', $offre->source_id ?? '') === (string) $s->id)>{{ $s->title }}</option>@endforeach</select></div>
         </div>
+        <div class="grid grid-3" style="gap:16px">
+            <div class="field"><label for="nature">Nature du marché</label>
+                <select class="input" id="nature" name="nature"><option value="">Non précisée</option>@foreach (\App\Support\MarchesPublics::NATURES as $k => $l)<option value="{{ $k }}" @selected($sel('nature', $offre->nature ?? '') === $k)>{{ $l }}</option>@endforeach</select></div>
+            <div class="field"><label for="procedure">Procédure</label>
+                <select class="input" id="procedure" name="procedure"><option value="">Non précisée</option>@foreach (\App\Support\MarchesPublics::PROCEDURES as $k => $l)<option value="{{ $k }}" @selected($sel('procedure', $offre->procedure ?? '') === $k)>{{ $l }}</option>@endforeach</select></div>
+            <div class="field"><label for="portee">Portée</label>
+                <select class="input" id="portee" name="portee"><option value="">Non précisée</option>@foreach (\App\Support\MarchesPublics::PORTEES as $k => $l)<option value="{{ $k }}" @selected($sel('portee', $offre->portee ?? '') === $k)>{{ $l }}</option>@endforeach</select></div>
+        </div>
         <fieldset class="field" style="border:0;padding:0;margin:0"><legend style="font-weight:600;color:var(--ink);margin-bottom:8px">Types de marché</legend>
             <div class="choices">@foreach ($marches as $m)<label class="choice"><input type="checkbox" name="marche[]" value="{{ $m->id }}" @checked(in_array($m->id, old('marche', $marchesOffre)))><span>{{ $m->title }}</span></label>@endforeach</div>
         </fieldset>
@@ -36,6 +44,32 @@
             <div class="field"><label for="dateOuv">Ouverture des plis</label><input class="input" id="dateOuv" name="dateOuv" type="date" value="{{ old('dateOuv', $offre->dateOuverture ?? '') }}" required></div>
             <div class="field"><label for="heureOuv">Heure d'ouverture</label><input class="input" id="heureOuv" name="heureOuv" type="time" value="{{ old('heureOuv', isset($offre->heureOuverture) ? substr($offre->heureOuverture, 0, 5) : '') }}" required></div>
         </div>
+        <details @if ($offre && ($offre->financement || $offre->caution || $offre->nb_lots || $offre->montant_estime)) open @endif style="border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+            <summary style="cursor:pointer;font-weight:700;color:var(--blue)">Autres mentions de l'avis (financement, caution, lots…)</summary>
+            <div class="form-grid" style="margin-top:14px">
+                <div class="grid grid-2" style="gap:16px">
+                    <div class="field"><label for="financement">Source de financement</label><input class="input" id="financement" name="financement" maxlength="255" value="{{ old('financement', $offre->financement ?? '') }}" placeholder="Ex. : Budget national, gestion 2026"></div>
+                    <div class="field"><label for="financement_type">Origine du financement</label>
+                        <select class="input" id="financement_type" name="financement_type"><option value="">Non précisée</option>@foreach (\App\Support\MarchesPublics::FINANCEMENTS as $k => $l)<option value="{{ $k }}" @selected($sel('financement_type', $offre->financement_type ?? '') === $k)>{{ $l }}</option>@endforeach</select></div>
+                </div>
+                <div class="grid grid-3" style="gap:16px">
+                    <div class="field"><label for="montant_estime">Montant estimé (F CFA)</label><input class="input" id="montant_estime" name="montant_estime" type="number" min="0" value="{{ old('montant_estime', $offre->montant_estime ?? '') }}"></div>
+                    <div class="field"><label for="caution">Caution de soumission</label><input class="input" id="caution" name="caution" maxlength="255" value="{{ old('caution', $offre->caution ?? '') }}" placeholder="Ex. : 2 000 000 F CFA"></div>
+                    <div class="field"><label for="prix_dossier">Prix du dossier (F CFA)</label><input class="input" id="prix_dossier" name="prix_dossier" type="number" min="0" value="{{ old('prix_dossier', $offre->prix_dossier ?? '') }}"></div>
+                </div>
+                <div class="grid grid-3" style="gap:16px">
+                    <div class="field"><label for="heure_limite">Heure limite de dépôt</label><input class="input" id="heure_limite" name="heure_limite" type="time" value="{{ old('heure_limite', $offre->heure_limite ?? '') }}"></div>
+                    <div class="field"><label for="validite_offres">Validité des offres (jours)</label><input class="input" id="validite_offres" name="validite_offres" type="number" min="1" value="{{ old('validite_offres', $offre->validite_offres ?? '') }}"></div>
+                    <div class="field"><label for="nb_lots">Nombre de lots</label><input class="input" id="nb_lots" name="nb_lots" type="number" min="1" value="{{ old('nb_lots', $offre->nb_lots ?? '') }}"></div>
+                </div>
+                <div class="field"><label for="lots">Lots <span class="muted">(un par ligne)</span></label><textarea class="input" id="lots" name="lots" style="min-height:80px">{{ old('lots', $offre->lots ?? '') }}</textarea></div>
+                <div class="field"><label for="lieu_consultation">Consultation et retrait du dossier</label><textarea class="input" id="lieu_consultation" name="lieu_consultation" style="min-height:70px">{{ old('lieu_consultation', $offre->lieu_consultation ?? '') }}</textarea></div>
+                <div class="grid grid-2" style="gap:16px">
+                    <div class="field"><label for="source_url">Lien de l'avis d'origine</label><input class="input" id="source_url" name="source_url" type="url" value="{{ old('source_url', $offre->source_url ?? '') }}"></div>
+                    <label class="check" style="align-self:center"><input type="hidden" name="reserve_mpme" value="0"><input type="checkbox" name="reserve_mpme" value="1" @checked(old('reserve_mpme', $offre->reserve_mpme ?? false))> Mesures en faveur des MPME</label>
+                </div>
+            </div>
+        </details>
         <div class="field"><label for="fichier">Dossier (PDF, 10 Mo maximum)</label><input class="input" id="fichier" name="fichier" type="file" accept="application/pdf" {{ $offre ? '' : 'required' }}>
             @if ($offre && $offre->fichier)<div class="hint">Un dossier est déjà joint ; choisissez un fichier seulement pour le remplacer.</div>@endif</div>
         <div class="form-actions"><a class="btn btn-outline" href="{{ route('admin.offre.list') }}">Annuler</a><button class="btn btn-red" type="submit">{{ $offre ? 'Enregistrer' : 'Publier' }}</button></div>

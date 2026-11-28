@@ -21,8 +21,11 @@
                     <div style="font-size:12px;color:#6b7280;font-weight:bold;text-transform:uppercase;letter-spacing:.04em">{{ $o->autName }}</div>
                     <div style="font-size:16px;font-weight:bold;color:#14181f;margin:6px 0 10px;line-height:1.4">{{ $o->titre }}</div>
                     <div style="font-size:13px;color:#2f3542;line-height:1.6">
+                        @if (!empty($o->procedure))<span style="display:inline-block;background:#e8eefb;color:#0136ba;font-weight:bold;font-size:12px;padding:2px 8px;border-radius:999px;margin-bottom:6px">{{ \App\Support\MarchesPublics::PROCEDURES[$o->procedure] ?? $o->procedure }}</span><br>@endif
                         Référence : <strong>{{ $o->reference }}</strong><br>
-                        Clôture : <strong style="color:#d93838">{{ \Carbon\Carbon::parse($o->dateExpiration)->translatedFormat('d F Y') }}</strong>
+                        Clôture : <strong style="color:#d93838">{{ \Carbon\Carbon::parse($o->dateExpiration)->translatedFormat('d F Y') }}{{ !empty($o->heure_limite) ? ' à ' . $o->heure_limite : '' }}</strong>
+                        @if (!empty($o->caution))<br>Caution : {{ $o->caution }}@endif
+                        @if (!empty($o->financement))<br>Financement : {{ $o->financement }}@endif
                         @if ($o->dateOuverture)<br>Ouverture des plis : {{ \Carbon\Carbon::parse($o->dateOuverture)->translatedFormat('d F Y') }}{{ $o->heureOuverture ? ' à ' . substr($o->heureOuverture, 0, 5) : '' }}@endif
                         @if ($o->lieu_depot)<br>Dépôt : {{ $o->lieu_depot }}@endif
                     </div>

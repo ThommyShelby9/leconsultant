@@ -37,6 +37,10 @@ class AlertFlowController extends Controller
             'zones' => \App\Models\Localite::where('actif', true)->orderBy('ordre')->orderBy('nom')->get(),
             'sources' => Type::where('useFor', 'source')->orderBy('id')->get(),
             'draft' => session(self::S_ALERT, []),
+            'natures' => \App\Support\MarchesPublics::NATURES,
+            'procedures' => \App\Support\MarchesPublics::PROCEDURES,
+            'portees' => \App\Support\MarchesPublics::PORTEES,
+            'financements' => \App\Support\MarchesPublics::FINANCEMENTS,
             'step' => 1,
         ]);
     }
@@ -51,6 +55,12 @@ class AlertFlowController extends Controller
             'zones' => ['nullable', 'array'], 'zones.*' => ['integer', 'exists:localites,id'],
             'sources' => ['nullable', 'array'], 'sources.*' => ['integer', Rule::exists('types', 'id')->where('useFor', 'source')],
             'mots_cles' => ['nullable', 'string', 'max:255'],
+            'natures' => ['nullable', 'array'], 'natures.*' => [Rule::in(array_keys(\App\Support\MarchesPublics::NATURES))],
+            'procedures' => ['nullable', 'array'], 'procedures.*' => [Rule::in(array_keys(\App\Support\MarchesPublics::PROCEDURES))],
+            'portees' => ['nullable', 'array'], 'portees.*' => [Rule::in(array_keys(\App\Support\MarchesPublics::PORTEES))],
+            'financements' => ['nullable', 'array'], 'financements.*' => [Rule::in(array_keys(\App\Support\MarchesPublics::FINANCEMENTS))],
+            'montant_min' => ['nullable', 'integer', 'min:0'],
+            'mpme_seulement' => ['nullable', 'boolean'],
         ]);
         $draft = [
             'nom' => trim((string) ($data['nom'] ?? '')),
@@ -59,6 +69,12 @@ class AlertFlowController extends Controller
             'ac' => array_values(array_map('intval', $data['ac'] ?? [])),
             'zones' => array_values(array_map('intval', $data['zones'] ?? [])),
             'sources' => array_values(array_map('intval', $data['sources'] ?? [])),
+            'natures' => array_values($data['natures'] ?? []),
+            'procedures' => array_values($data['procedures'] ?? []),
+            'portees' => array_values($data['portees'] ?? []),
+            'financements' => array_values($data['financements'] ?? []),
+            'montant_min' => !empty($data['montant_min']) ? (int) $data['montant_min'] : null,
+            'mpme_seulement' => (bool) ($data['mpme_seulement'] ?? false),
             // Mots-clés : séparés par des virgules, nettoyés, 10 au plus.
             'mots_cles' => implode(', ', array_slice(array_values(array_unique(array_filter(array_map(fn ($w) => trim(preg_replace('/\s+/', ' ', $w)), explode(',', (string) ($data['mots_cles'] ?? ''))), fn ($w) => mb_strlen($w) >= 2))), 0, 10)),
         ];
@@ -206,6 +222,12 @@ class AlertFlowController extends Controller
             ($z = $names($draft['zones'] ?? [], \App\Models\Localite::class, 'nom')) ? 'Zones : ' . implode(', ', $z) : null,
             ($so = $names($draft['sources'] ?? [], Type::class, 'title')) ? 'Sources : ' . implode(', ', $so) : null,
             ($draft['mots_cles'] ?? '') !== '' ? 'Mots-clés : ' . $draft['mots_cles'] : null,
+            ($n = array_map(fn ($k) => \App\Support\MarchesPublics::NATURES[$k] ?? $k, $draft['natures'] ?? [])) ? 'Nature : ' . implode(', ', $n) : null,
+            ($pr = array_map(fn ($k) => \App\Support\MarchesPublics::PROCEDURES[$k] ?? $k, $draft['procedures'] ?? [])) ? 'Procédures : ' . implode(', ', $pr) : null,
+            ($po = array_map(fn ($k) => \App\Support\MarchesPublics::PORTEES[$k] ?? $k, $draft['portees'] ?? [])) ? 'Portée : ' . implode(', ', $po) : null,
+            ($fi = array_map(fn ($k) => \App\Support\MarchesPublics::FINANCEMENTS[$k] ?? $k, $draft['financements'] ?? [])) ? 'Financement : ' . implode(', ', $fi) : null,
+            !empty($draft['montant_min']) ? 'Montant ≥ ' . number_format((int) $draft['montant_min'], 0, ',', ' ') . ' F' : null,
+            !empty($draft['mpme_seulement']) ? 'Réservés ou ouverts aux MPME' : null,
         ]);
         $summary = ($draft['nom'] ?? '') !== '' ? $draft['nom'] . ' — ' : '';
         return Alerte::create([
@@ -217,6 +239,12 @@ class AlertFlowController extends Controller
             'localites' => json_encode($draft['zones'] ?? []),
             'sources' => json_encode($draft['sources'] ?? []),
             'mots_cles' => ($draft['mots_cles'] ?? '') !== '' ? $draft['mots_cles'] : null,
+            'natures' => json_encode($draft['natures'] ?? []),
+            'procedures' => json_encode($draft['procedures'] ?? []),
+            'portees' => json_encode($draft['portees'] ?? []),
+            'financements' => json_encode($draft['financements'] ?? []),
+            'montant_min' => $draft['montant_min'] ?? null,
+            'mpme_seulement' => (bool) ($draft['mpme_seulement'] ?? false),
             'dateDebut' => now(),
             'stop' => false,
         ]);

@@ -86,7 +86,9 @@ class PageController extends Controller
                 ->leftJoin('types as src', 'src.id', '=', 'offres.source_id')
                 ->orderBy('offres.dateExpiration')
                 ->select(['localites.nom as zone', 'src.title as source','offres.id', 'offres.titre', 'offres.reference', 'offres.lieu_depot', 'offres.datePublication', 'offres.dateExpiration',
-                    'offres.dateOuverture', 'offres.heureOuverture', 'offres.fichier', 'categories.title as categTitle', 'autorites.logo as logo',
+                    'offres.dateOuverture', 'offres.heureOuverture', 'offres.fichier', 'offres.nature', 'offres.procedure', 'offres.portee',
+                    'offres.financement', 'offres.montant_estime', 'offres.caution', 'offres.prix_dossier', 'offres.nb_lots', 'offres.lots',
+                    'offres.validite_offres', 'offres.heure_limite', 'offres.lieu_consultation', 'offres.reserve_mpme', 'categories.title as categTitle', 'autorites.logo as logo',
                     'autorites.name as autName', $typeTitle])
                 ->paginate(24)->withQueryString(); // 24 = 4 lignes de 6 cartes
         }
