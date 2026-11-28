@@ -19,6 +19,7 @@
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed">
+    @include('includes.flash')
     <div class="wrapper">
 
         <!-- Navbar -->

@@ -816,7 +816,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endif
 
-@include('sweetalert::alert')
+@include('includes.flash')
 
 <section id="banner">
     <!-- Blue Hero -->

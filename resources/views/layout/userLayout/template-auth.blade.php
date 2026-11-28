@@ -223,6 +223,7 @@
 </head>
 
 <body>
+    @include('includes.flash')
     <header>
         <nav id="main-menu">
             <div id="logo">

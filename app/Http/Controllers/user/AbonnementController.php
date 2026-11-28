@@ -10,7 +10,7 @@ use App\Models\Abonnement;
 use App\Models\User;
 use App\Models\Pack;
 use App\Services\PaymentService;
-use RealRashid\SweetAlert\Facades\Alert;
+use App\Support\Alert;
 
 class AbonnementController extends Controller
 {

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Models\Offre;
 use App\Models\Type;
-use RealRashid\SweetAlert\Facades\Alert;
+use App\Support\Alert;
 
 class OffreController extends Controller
 {

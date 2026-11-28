@@ -15,7 +15,7 @@ use App\Models\Formationticket;
 use App\Models\User;
 
 use Barryvdh\DomPDF\Facade\Pdf;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use App\Support\QrCode;
 
 class FTController extends Controller
 {

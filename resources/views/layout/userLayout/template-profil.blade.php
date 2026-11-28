@@ -345,6 +345,7 @@
 </head>
 
 <body>
+    @include('includes.flash')
 
     {{-- ── NAVBAR ── --}}
     <header>

@@ -25,9 +25,7 @@ use App\Http\Controllers\UserController;
 |
 */
 
-Route::get('/email',function(){ return view('component.emails.offreNotification');});
 
-Route::get('/exemple',function(){ return view('component.testPDF');});
 
 Route::get('/', [PageController::class, 'welcome'])
 ->name('welcome');

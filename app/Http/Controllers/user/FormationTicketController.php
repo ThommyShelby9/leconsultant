@@ -15,7 +15,7 @@ use App\Models\Formationticket;
 use App\Models\Formation;
 use App\Models\User;
 use App\Services\PaymentService;
-use RealRashid\SweetAlert\Facades\Alert;
+use App\Support\Alert;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 
