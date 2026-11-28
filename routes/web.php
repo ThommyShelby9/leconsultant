@@ -114,11 +114,6 @@ Route::middleware(['auth:web' ])->group(function() {
     Route::get('/mes-abonnements',[AbonnementController::class , 'mesAbonnements'])
     ->name('mesAbonnements');
 
-
-
-    Route::get('/ticket-formation/{id}',[ FTController::class, 'ticketFormation'])
-    ->name('ticket.formation');
-
     Route::post('/telecharger-ticket',[FTController::class, 'DownTicket'])
     ->name('DownTicket');
 

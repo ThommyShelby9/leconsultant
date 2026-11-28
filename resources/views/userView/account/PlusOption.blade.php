@@ -1,60 +1,28 @@
-@extends('layout.userLayout.template-profil')
-
-@section('titre')
-<title>Le consultant | Appels d'Offres</title>
-@endsection
-
-
-@section('banner')
-
-@endsection
-
-
-@section('contenu')
-<div class="tab-pane show active fade p-8 bg-white shadow" id="tabs-profilJustify" role="tabpanel"
-    aria-labelledby="tabs-profil-tabJustify">
-
-    @if($action == "photo")
-    <form action="{{ route('moncompte.photo.save') }}" method="post" enctype="multipart/form-data">
-        @csrf
-
-        <div class="flex flex-wrap lg:mb-6 mb-12">
-            <div class=" mr-8 w-auto mb-8">
-                <input type="file" name="maphoto" id=""> <br>
-                @error('maphoto')
-                <span class="text-consultant-rouge">Une erreur s'est produite</span>
-                @enderror
-            </div>
-            <div class="lg:ml-64 rounded-checkbox  ">
-                <button type="submit" class="mt-4 btn bg-consultant-blue text-white px-5 py-2">Sauvegarder la
-                    photo</button>
-            </div>
-        </div>
-    </form>
-
-    @elseif($action =="surMoi")
-
-    <form action="{{ route('moncompte.surMoi.save') }}" method="post" >
-        @csrf
-
-        <div class="flex flex-wrap">
-
-            <label for="surmoi" class="block mb-2 text-lg font-medium text-gray-900 dark:text-gray-400">Dites nous plus, sur vous</label>
-            <textarea id="surmoi" rows="4" name="surmoi"
-                class="block p-5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                placeholder="Your message..."></textarea>
-
-            @error('surmoi')
-                <span class="text-consultant-rouge">Une erreur s'est produite</span>
-            @enderror
-        </div>
-
-        <div class="lg:mx-auto rounded-checkbox mt-5 ">
-            <button type="submit" class="mt-4 btn bg-consultant-blue text-white px-5 py-2">Enregistrer</button>
-        </div>
-    </form>
-
-
-    @endif
-</div>
+@extends('layouts.account')
+@section('title', ($action === 'photo' ? 'Photo' : 'Présentation') . ' — Le Consultant')
+@section('account')
+    <div class="page-title"><h1>{{ $action === 'photo' ? 'Photo ou logo' : 'Présentation' }}</h1></div>
+    <div class="card" style="max-width:600px">
+        @if ($errors->any())<div class="notice notice-error" style="margin-bottom:16px">{{ $errors->first() }}</div>@endif
+        @if ($action === 'photo')
+            <form class="form-grid" method="POST" action="{{ route('moncompte.photo.save') }}" enctype="multipart/form-data">
+                @csrf
+                <div class="field"><label for="maphoto">Image (JPEG ou PNG, 1 Mo maximum)</label><input class="input" id="maphoto" name="maphoto" type="file" accept="image/jpeg,image/png" required></div>
+                <div style="display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap">
+                    <a class="btn btn-sm" style="color:var(--red-strong)" href="{{ route('moncompte.photo.delete') }}">Retirer la photo actuelle</a>
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        @else
+            <form class="form-grid" method="POST" action="{{ route('moncompte.surMoi.save') }}">
+                @csrf
+                <div class="field"><label for="surmoi">Quelques mots sur vous ou votre entreprise (500 caractères maximum)</label>
+                    <textarea class="input" id="surmoi" name="surmoi" maxlength="500" required>{{ old('surmoi', auth()->user()->surmoi) }}</textarea></div>
+                <div style="display:flex;gap:12px;justify-content:flex-end">
+                    <a class="btn btn-outline" href="{{ route('moncompte') }}">Annuler</a>
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        @endif
+    </div>
 @endsection

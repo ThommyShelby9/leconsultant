@@ -61,36 +61,6 @@ class FTController extends Controller
     }
 
 
-    function ticketFormation($idForm, Request $req){
-
-        $kkiapay = new \Kkiapay\Kkiapay(
-            "85abcb60ae8311ecb9755de712bc9e4f",
-            "tpk_85abf271ae8311ecb9755de712bc9e4f",
-            "tsk_85abf272ae8311ecb9755de712bc9e4f",
-            $sandbox = true);
-
-        $hgh = $kkiapay->verifyTransaction($req->transaction_id);
-
-        if($hgh->status == "SUCCESS"){
-
-            $ft = new Formationticket();
-            $ft->user_id = Auth::user()->id ;
-            $ft->formation_id = $idForm;
-            $ft->idTransaction = $req->transaction_id ;
-            $ft->dateTicket = date('Y-m-d') ;
-            $ft->save() ;
-
-            return redirect()->route('mesformations');
-
-            //voir dans le naviagateur
-            //return $pdf->stream();
-
-        }elseif( $hgh->status== "TRANSACTION_NOT_FOUND"){
-
-            return redirect()->route('mesformations')->with();
-        }
-
-    }
 
     function DownTicket(Request $req){
         $req->validate([
@@ -103,10 +73,13 @@ class FTController extends Controller
             ->join('formations', 'formations.id', 'formationtickets.formation_id')
             ->where('formationtickets.id', $req['id'] )
             ->where('formationtickets.idTransaction',$req['trans'])
+            ->where('formationtickets.user_id', Auth::id()) // ticket du client connecté seulement
             ->get(['formationtickets.idTransaction', 'formationtickets.dateTicket', 'nomSociete', 'nom', 'prenoms', 'email', 'typeActor', 'formations.titre', 'formations.confName', 'formations.lieu', 'formations.firstDate']);
 
-            $chemin= 'codes-qr/'.$req['trans'].'.svg';
-            $qrcode = QrCode::size(300)->generate($req['trans'], '../public/'.$chemin) ;
+        abort_if($info->isEmpty(), 404);
+        // Nom de fichier sans caractère de chemin (la valeur vient du formulaire).
+        $chemin = 'codes-qr/' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $req['trans']) . '.svg';
+        QrCode::size(300)->generate((string) $req['trans'], public_path($chemin));
 
         // L'instance PDF avec la vue resources/views/posts/show.blade.php
         $pdf = PDF::loadHTML(View::make('component.ticketFormation', ['infos'=>$info , 'chemin'=>$chemin ] ));

@@ -12,7 +12,6 @@
         "bacon/bacon-qr-code": "^3.0",
         "barryvdh/laravel-dompdf": "^3.1",
         "guzzlehttp/guzzle": "^7.9",
-        "kkiapay/kkiapay-php": "dev-master",
         "laravel/fortify": "^1.25",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",

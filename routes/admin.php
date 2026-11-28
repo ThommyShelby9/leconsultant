@@ -22,8 +22,6 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
     //Route::get('/',[AdminController::class, 'dashBoard']   )->middleware('auth:admin');
 
-    Route::get('home2/{id}', [UserController::class, 'home2'] )->name('home2');
-
     //Tableau de bord de l'admin
     Route::get('home', [AdminController::class, 'dashBoard']  )
         ->middleware('auth:admin')->name('home');

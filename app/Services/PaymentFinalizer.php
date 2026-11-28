@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Abonnement;
-use App\Models\Formationticket;
 use App\Models\Pack;
 use App\Models\PaymentTransaction;
 use Carbon\Carbon;
@@ -76,10 +75,12 @@ class PaymentFinalizer
                 'transaction_id' => $tx->id,
             ]);
         } elseif ($tx->type === 'formation') {
-            Formationticket::firstOrCreate(
-                ['user_id' => $tx->user_id, 'formation_id' => $tx->related_id, 'transaction_id' => $tx->id],
-                ['status' => 'active']
-            );
+            // Colonnes réelles de formationtickets : idTransaction, dateTicket, statut (l'ancien code écrivait
+            // transaction_id / status, inexistants : le ticket d'une formation payée n'était jamais créé).
+            if (!DB::table('formationtickets')->where('idTransaction', $tx->reference)->exists()) {
+                DB::table('formationtickets')->insert(['user_id' => $tx->user_id, 'formation_id' => $tx->related_id,
+                    'idTransaction' => $tx->reference, 'dateTicket' => now(), 'statut' => 1, 'created_at' => now(), 'updated_at' => now()]);
+            }
         }
         Log::info('Paiement PayPlus activé', ['transaction' => $tx->id, 'type' => $tx->type, 'user' => $tx->user_id]);
     }

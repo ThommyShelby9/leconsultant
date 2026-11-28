@@ -105,7 +105,7 @@ class CompteController extends Controller
 
             }
 
-            return redirect()->route('moncompte')->with('msg-succes', 'Informations du compte bien modifés');
+            return redirect()->route('moncompte')->with('success', 'Vos informations sont enregistrées.');
 
         }
 
@@ -123,7 +123,7 @@ class CompteController extends Controller
         $user->surmoi = $req['surmoi'];
         $user->save();
 
-        return redirect()->route('moncompte');
+        return redirect()->route('moncompte')->with('success', 'Modification enregistrée.');
     }
 
     function photo(){
@@ -142,7 +142,7 @@ class CompteController extends Controller
         $user->logo = $chemin;
         $user->save();
 
-        return redirect()->route('moncompte');
+        return redirect()->route('moncompte')->with('success', 'Modification enregistrée.');
     }
 
     function deletePhoto(){
@@ -151,6 +151,6 @@ class CompteController extends Controller
         $user->logo = Null;
         $user->save();
 
-        return redirect()->route('moncompte');
+        return redirect()->route('moncompte')->with('success', 'Modification enregistrée.');
     }
 }
