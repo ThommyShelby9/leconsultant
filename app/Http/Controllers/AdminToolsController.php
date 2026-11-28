@@ -82,17 +82,34 @@ class AdminToolsController extends Controller
         return back()->with('msg-success', $z->actif ? 'Zone réactivée.' : 'Zone masquée (les offres et alertes existantes la conservent).');
     }
 
-    // ── Formules : création et durée (tous les droits) ──
+    // ── Formules et durées (tous les droits) ──
     public function savePack(Request $request)
     {
         $data = $request->validate([
             'id' => ['nullable', 'integer', 'exists:packs,id'],
             'titre' => ['required', 'string', 'max:40'],
             'prix' => ['required', 'integer', 'min:100'],
-            'nombre' => ['required', 'integer', 'min:1', 'max:36'],
-            'modalite' => ['required', 'in:Jour,Semaine,Mois,An'],
+            'max_alertes' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'payant' => ['nullable', 'boolean'],
         ]);
-        Pack::updateOrCreate(['id' => $data['id'] ?? null], $data + ['payant' => true]);
+        Pack::updateOrCreate(['id' => $data['id'] ?? null], [
+            'titre' => $data['titre'], 'prix' => $data['prix'], 'max_alertes' => $data['max_alertes'] ?? null,
+            'payant' => (bool) ($data['payant'] ?? false), 'nombre' => 1, 'modalite' => 'Mois',
+        ]);
         return redirect()->route('admin.pack.list')->with('msg-success', 'Formule enregistrée.');
+    }
+
+    public function saveDurees(Request $request)
+    {
+        $data = $request->validate([
+            'durees' => ['required', 'array'],
+            'durees.*.remise' => ['required', 'integer', 'min:0', 'max:90'],
+            'durees.*.actif' => ['nullable', 'boolean'],
+        ]);
+        foreach ($data['durees'] as $mois => $d) {
+            DB::table('pack_durees')->where('mois', (int) $mois)->update(['remise' => (int) $d['remise'], 'actif' => (bool) ($d['actif'] ?? false), 'updated_at' => now()]);
+        }
+        DB::table('pack_durees')->where('mois', 1)->update(['actif' => true]); // 1 mois toujours proposé
+        return redirect()->route('admin.pack.list')->with('msg-success', 'Durées et remises enregistrées.');
     }
 }

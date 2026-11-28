@@ -111,6 +111,7 @@ Route::middleware(['auth:web' ])->group(function() {
     Route::get('/mes-alertes', [AlerteController::class, 'index'])->name('mes-alertes');
     Route::post('/mes-alertes/{id}/pause', [AlerteController::class, 'toggle'])->name('mes-alertes.toggle');
     Route::delete('/mes-alertes/{id}', [AlerteController::class, 'destroy'])->name('mes-alertes.destroy');
+    Route::post('/mes-abonnements/passage', [AbonnementController::class, 'passage'])->middleware('throttle:10,1')->name('abonnement.passage');
     Route::get('/mes-abonnements',[AbonnementController::class , 'mesAbonnements'])
     ->name('mesAbonnements');
 

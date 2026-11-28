@@ -47,6 +47,14 @@ class EnvoyerAlertes extends Command
                 ->where('abonnements.dateFin', '>=', now())->where(fn ($w) => $w->where('abonnements.stop', false)->orWhereNull('abonnements.stop')))
             ->get();
 
+        // Limite de formule : un client Normal n'est servi que pour ses N alertes actives les plus anciennes.
+        $limites = DB::table('abonnements')->join('packs', 'packs.id', '=', 'abonnements.typePack')
+            ->where('abonnements.dateFin', '>=', now())->where('abonnements.dateDebut', '<=', now())
+            ->where(fn ($w) => $w->where('abonnements.stop', false)->orWhereNull('abonnements.stop'))
+            ->groupBy('abonnements.idUser')->selectRaw('abonnements.idUser, max(case when packs.max_alertes is null then 1000000 else packs.max_alertes end) as m')
+            ->pluck('m', 'idUser');
+        $alertes = $alertes->sortBy('id')->groupBy('idUser')->flatMap(fn ($g, $uid) => $g->take((int) ($limites[$uid] ?? 1000000)))->values();
+
         $parClient = [];
         foreach ($ouvertes as $o) {
             foreach ($alertes as $a) {

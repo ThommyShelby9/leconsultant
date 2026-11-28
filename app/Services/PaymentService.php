@@ -31,9 +31,10 @@ class PaymentService
      * @param int|null $packId
      * @return array
      */
-    public function initiateSubscriptionPayment($userId, $amount, $customerPhone, $packId = null)
+    /** $meta : détails de l'achat gardés avec la transaction (durée en mois, passage à la formule supérieure…). */
+    public function initiateSubscriptionPayment($userId, $amount, $customerPhone, $packId = null, array $meta = [])
     {
-        return $this->initiatePayment($userId, $amount, $customerPhone, 'subscription', $packId);
+        return $this->initiatePayment($userId, $amount, $customerPhone, 'subscription', $packId, $meta);
     }
 
     /**
@@ -60,7 +61,7 @@ class PaymentService
      * @param int|null $relatedId
      * @return array
      */
-    protected function initiatePayment($userId, $amount, $customerPhone, $type, $relatedId = null)
+    protected function initiatePayment($userId, $amount, $customerPhone, $type, $relatedId = null, array $meta = [])
     {
         try {
             // 1. Récupérer l'utilisateur
@@ -87,6 +88,7 @@ class PaymentService
                 'related_id' => $relatedId,
                 'customer_phone' => $customerPhone,
                 'expires_at' => Carbon::now()->addHour(),
+                'payload' => $meta ? json_encode($meta) : null,
             ]);
 
             // 3. Formater le numéro de téléphone (ajouter indicatif pays)

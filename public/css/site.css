@@ -267,3 +267,8 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .page-title h1 { font-size: 1.6rem; margin: 0; }
 .alert-row { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
 .alert-row .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── Rappel de renouvellement ── */
+.renew-bar { background: var(--red-strong); color: #fff; font-size: .92rem; }
+.renew-bar .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.renew-bar strong { font-variant-numeric: tabular-nums; }

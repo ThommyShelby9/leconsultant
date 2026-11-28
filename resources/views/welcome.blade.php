@@ -111,21 +111,22 @@
                 <div class="section-head">
                     <div>
                         <span class="eyebrow">Tarifs</span>
-                        <h2>Une formule claire, sans engagement</h2>
-                        <p>Vous payez la période choisie, puis vous renouvelez si le service vous convient.</p>
+                        <h2>Deux formules, sans engagement</h2>
+                        <p>Payez 1, 3, 6 ou 12 mois : jusqu'à 30 % de remise sur les longues durées. L'abonnement s'arrête de lui-même si vous ne le renouvelez pas.</p>
                     </div>
                 </div>
-                <div class="grid {{ $packs->count() >= 3 ? 'grid-3' : ($packs->count() === 2 ? 'grid-2' : '') }}" style="{{ $packs->count() === 1 ? 'max-width:420px' : '' }}">
+                <div class="grid grid-2" style="max-width:860px">
                     @foreach ($packs as $pack)
-                        <div class="card price-card {{ $loop->count > 1 && $loop->index === 1 ? 'featured' : '' }}">
+                        <div class="card price-card {{ $pack->max_alertes === null ? 'featured' : '' }}">
                             <h3>{{ $pack->titre }}</h3>
-                            <div class="price">{{ number_format((int) $pack->prix, 0, ',', ' ') }} F <small>/ {{ $pack->nombre > 1 ? $pack->nombre . ' ' : '' }}{{ mb_strtolower($pack->modalite) }}</small></div>
+                            <div class="price">{{ number_format((int) $pack->prix, 0, ',', ' ') }} F <small>/ mois</small></div>
                             <ul class="checklist">
-                                <li>Alertes par e-mail sur vos critères</li>
+                                <li>{{ $pack->max_alertes === null ? 'Alertes illimitées' : $pack->max_alertes . ' alertes' }} par e-mail</li>
                                 <li>Accès à tous les appels d'offres en cours</li>
                                 <li>Dossiers téléchargeables</li>
+                                <li>−10 % sur 3 mois, −20 % sur 6 mois, −30 % sur 12 mois</li>
                             </ul>
-                            <a class="btn btn-primary btn-block" href="{{ route('alerte') }}">Commencer</a>
+                            <a class="btn {{ $pack->max_alertes === null ? 'btn-red' : 'btn-primary' }} btn-block" href="{{ route('alerte') }}">Commencer</a>
                         </div>
                     @endforeach
                 </div>

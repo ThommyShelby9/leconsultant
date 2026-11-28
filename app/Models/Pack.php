@@ -14,6 +14,8 @@ class Pack extends Model
         'payant',
         'prix',
         'nombre',
-        'modalite'
+        'modalite',
+        'max_alertes',
+        'ordre'
     ];
 }

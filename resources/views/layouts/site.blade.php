@@ -36,6 +36,8 @@
         </div>
     </header>
 
+    @include('includes.renouvellement')
+
     <main id="contenu">
         @yield('content')
     </main>

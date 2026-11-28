@@ -53,7 +53,7 @@ class PageController extends Controller
             'ac' => $ac,
             'hasActiveSubscription' => $hasActiveSubscription,
             'user' => $user,
-            'packs' => \App\Models\Pack::orderBy('prix')->get(),
+            'packs' => \App\Support\Tarifs::plans(),
             'totalOffres' => $allOffres->count(),
         ]);
     }

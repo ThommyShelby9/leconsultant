@@ -15,8 +15,9 @@ class PackController extends Controller
 {
     //Les abonnements
     function storePack(){
-        $pack = DB::table('packs')->orderBy('prix')->get();
-        return view('adminView.abonnement.list',['pack'=>$pack]);
+        $pack = DB::table('packs')->orderByDesc('payant')->orderBy('prix')->get();
+        $durees = DB::table('pack_durees')->orderBy('mois')->get();
+        return view('adminView.abonnement.list',['pack'=>$pack, 'durees'=>$durees]);
     }
     function newPack(){
         return view('adminView.abonnement.form', ['pack' => null]);

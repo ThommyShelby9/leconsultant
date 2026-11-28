@@ -15,12 +15,18 @@ class AlerteController extends Controller
         return view('userView.alerte.index', [
             'alertes' => Alerte::where('idUser', Auth::id())->orderByDesc('id')->get(),
             'active' => Subscription::active(Auth::id()),
+            'max' => \App\Support\Tarifs::maxAlertes(Auth::id()),
+            'fin' => \App\Support\Tarifs::finAbonnement(Auth::id()),
         ]);
     }
 
     public function toggle($id)
     {
         $a = Alerte::where('idUser', Auth::id())->findOrFail($id);
+        $max = \App\Support\Tarifs::maxAlertes(Auth::id());
+        if ($a->stop && $max !== null && Alerte::where('idUser', Auth::id())->where('stop', false)->count() >= $max) {
+            return back()->with('error', "Votre formule comprend {$max} alertes actives : mettez-en une autre en pause, ou passez à l'Illimité.");
+        }
         $a->update(['stop' => !$a->stop]);
         return back()->with('success', $a->stop ? 'Alerte mise en pause.' : 'Alerte réactivée.');
     }

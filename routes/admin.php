@@ -29,6 +29,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('zones', 'saveZone')->middleware('admin.role:2')->name('zone.save');
         Route::post('zones/{id}/activation', 'toggleZone')->middleware('admin.role:2')->name('zone.toggle');
         Route::post('pack/save', 'savePack')->middleware('admin.role:1')->name('pack.save');
+        Route::post('pack/durees', 'saveDurees')->middleware('admin.role:1')->name('pack.durees');
     });
 
 

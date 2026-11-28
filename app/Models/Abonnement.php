@@ -12,7 +12,9 @@ class Abonnement extends Model
     protected $fillable = [
         'idUser',
         'typePack',
-        'modeEssai',
+        'modeEssaie',
+        'mois',
+        'montant',
         'dateDebut',
         'dateFin',
         'transaction_id',

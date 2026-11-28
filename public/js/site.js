@@ -36,6 +36,20 @@
     d.addEventListener('click', function (ev) { if (ev.target === d || ev.target.hasAttribute('data-close')) d.close(); });
   });
 
+  // Décompte : <span data-countdown="date ISO"> → « 3 j 04:12:09 »
+  var counters = document.querySelectorAll('[data-countdown]');
+  if (counters.length) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var tick = function () {
+      counters.forEach(function (el) {
+        var s = Math.max(0, Math.floor((new Date(el.getAttribute('data-countdown')) - new Date()) / 1000));
+        var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+        el.textContent = (d ? d + ' j ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s % 60);
+      });
+    };
+    tick(); setInterval(tick, 1000);
+  }
+
   // Confirmation avant une action sensible : <form data-confirm="Message">
   document.querySelectorAll('form[data-confirm]').forEach(function (f) {
     f.addEventListener('submit', function (ev) {

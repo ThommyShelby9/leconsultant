@@ -65,6 +65,11 @@ class AlertFlowController extends Controller
 
         // Client connecté : l'alerte est enregistrée tout de suite ; il ne passe aux tarifs que s'il n'a pas d'abonnement.
         if (Auth::check()) {
+            // Limite de la formule en cours (Normal : 3 alertes actives).
+            $max = \App\Support\Tarifs::maxAlertes(Auth::id());
+            if ($max !== null && Alerte::where('idUser', Auth::id())->where('stop', false)->count() >= $max) {
+                return back()->withInput()->with('error', "Votre formule comprend {$max} alertes actives. Mettez une alerte en pause ou passez à l'Illimité depuis « Mon abonnement ».");
+            }
             self::storeAlert((int) Auth::id(), $draft);
             session()->forget(self::S_ALERT);
             return Subscription::active(Auth::id())
@@ -81,13 +86,18 @@ class AlertFlowController extends Controller
         if (!Auth::check() && !session()->has(self::S_ALERT)) {
             return redirect()->route('alerte');
         }
-        return view('flow.pricing', ['packs' => self::packs(), 'chosen' => session(self::S_PACK), 'step' => 2]);
+        $choix = (array) session(self::S_PACK, []);
+        return view('flow.pricing', ['packs' => self::packs(), 'durees' => \App\Support\Tarifs::durees(),
+            'chosen' => $choix['pack'] ?? null, 'mois' => $choix['mois'] ?? 1, 'step' => 2]);
     }
 
     public function choosePack(Request $request)
     {
-        $data = $request->validate(['pack' => ['required', 'integer', Rule::in(self::packs()->pluck('id')->all())]]);
-        session([self::S_PACK => (int) $data['pack']]);
+        $data = $request->validate([
+            'pack' => ['required', 'integer', Rule::in(self::packs()->pluck('id')->all())],
+            'mois' => ['required', 'integer', Rule::in(array_keys(\App\Support\Tarifs::durees()))],
+        ]);
+        session([self::S_PACK => ['pack' => (int) $data['pack'], 'mois' => (int) $data['mois']]]);
         return redirect()->route(Auth::check() ? 'flow.paiement' : 'flow.compte');
     }
 
@@ -152,13 +162,16 @@ class AlertFlowController extends Controller
     /** Étape 4 : récapitulatif et paiement. */
     public function payment()
     {
-        $pack = self::packs()->firstWhere('id', session(self::S_PACK)) ?? (self::packs()->count() === 1 ? self::packs()->first() : null);
-        if (!$pack) {
+        $choix = (array) session(self::S_PACK, []);
+        $pack = self::packs()->firstWhere('id', $choix['pack'] ?? 0);
+        $mois = (int) ($choix['mois'] ?? 0);
+        if (!$pack || !array_key_exists($mois, \App\Support\Tarifs::durees())) {
             return redirect()->route('tarifs');
         }
         $user = Auth::user();
         return view('flow.payment', [
-            'pack' => $pack, 'user' => $user, 'step' => 4,
+            'pack' => $pack, 'user' => $user, 'step' => 4, 'mois' => $mois,
+            'remise' => \App\Support\Tarifs::durees()[$mois], 'montant' => \App\Support\Tarifs::prix($pack, $mois),
             'alertes' => Alerte::where('idUser', $user->id)->count(),
             'active' => Subscription::active($user->id),
         ]);
@@ -168,10 +181,13 @@ class AlertFlowController extends Controller
     {
         $data = $request->validate([
             'pack' => ['required', 'integer', Rule::in(self::packs()->pluck('id')->all())],
+            'mois' => ['required', 'integer', Rule::in(array_keys(\App\Support\Tarifs::durees()))],
             'telephone' => ['required', 'regex:/^\+?[0-9 ]{8,16}$/'],
         ], ['telephone.regex' => 'Numéro Mobile Money invalide.']);
         $pack = Pack::findOrFail($data['pack']);
-        $result = $payplus->initiateSubscriptionPayment(Auth::id(), (int) $pack->prix, $data['telephone'], $pack->id);
+        // Montant toujours recalculé ici : jamais lu dans le formulaire.
+        $montant = \App\Support\Tarifs::prix($pack, (int) $data['mois']);
+        $result = $payplus->initiateSubscriptionPayment(Auth::id(), $montant, $data['telephone'], $pack->id, ['mois' => (int) $data['mois']]);
         if (!($result['success'] ?? false) || empty($result['redirect_url'])) {
             return back()->withInput()->with('error', 'Le paiement n\'a pas pu démarrer. Réessayez dans un instant.');
         }
@@ -208,7 +224,7 @@ class AlertFlowController extends Controller
 
     private static function packs()
     {
-        return Pack::where('payant', true)->where('prix', '>', 0)->orderBy('prix')->get();
+        return \App\Support\Tarifs::plans();
     }
 
     /** Lien de confirmation de l'adresse e-mail (le compte reste utilisable pendant ce temps). */

@@ -60,7 +60,15 @@ class PaymentFinalizer
     private function activate(PaymentTransaction $tx): void
     {
         if ($tx->type === 'subscription') {
+            $meta = json_decode((string) $tx->payload, true) ?: [];
             $pack = Pack::find($tx->related_id);
+            if (!empty($meta['passage_de'])) {
+                // Passage à la formule supérieure : même période, nouvelle formule.
+                Abonnement::where('id', $meta['passage_de'])->where('idUser', $tx->user_id)->update(['typePack' => $tx->related_id]);
+                Log::info('Passage de formule activé', ['transaction' => $tx->id, 'abonnement' => $meta['passage_de']]);
+                return;
+            }
+            $mois = max(1, (int) ($meta['mois'] ?? 0));
             // Renouvellement : la nouvelle période commence à la fin de l'abonnement en cours, s'il y en a un.
             $current = Abonnement::where('idUser', $tx->user_id)->where('dateFin', '>=', now())
                 ->where(fn ($q) => $q->where('stop', false)->orWhereNull('stop'))->max('dateFin');
@@ -69,10 +77,12 @@ class PaymentFinalizer
                 'idUser' => $tx->user_id,
                 'typePack' => $tx->related_id,
                 'dateDebut' => $start->copy(),
-                'dateFin' => self::endOf($start->copy(), $pack),
+                'dateFin' => !empty($meta['mois']) ? $start->copy()->addMonths($mois) : self::endOf($start->copy(), $pack),
                 'stop' => false,
                 'modeEssaie' => false,
                 'transaction_id' => $tx->id,
+                'mois' => $mois,
+                'montant' => (int) $tx->amount,
             ]);
         } elseif ($tx->type === 'formation') {
             // Colonnes réelles de formationtickets : idTransaction, dateTicket, statut (l'ancien code écrivait
