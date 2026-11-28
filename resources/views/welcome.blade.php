@@ -5,16 +5,21 @@
 @section('content')
     {{-- Bandeau --}}
     <section class="hero">
-        <div class="container">
-            <span class="eyebrow" style="color:#cfe0ff">Veille des marchés publics au Bénin</span>
-            <h1>Tous les appels d'offres du Bénin, dans votre boîte mail.</h1>
-            <p class="lead">Dites-nous ce que vous cherchez : secteur, type de marché, autorité, zone. Dès qu'une offre correspond, vous la recevez par e-mail, avec son dossier.</p>
-            <div class="actions">
-                <a class="btn btn-light" href="{{ route('alerte') }}">Créer mon alerte</a>
-                <a class="btn btn-ghost-light" href="{{ route('offre') }}">Voir les appels d'offres</a>
+        <div class="container hero-grid">
+            <div>
+                <span class="eyebrow">Veille des marchés publics au Bénin</span>
+                <h1>Tous les appels d'offres du Bénin, <span class="mark">dans votre boîte mail.</span></h1>
+                <p class="lead">Dites-nous ce que vous cherchez : secteur, type de marché, autorité, zone. Dès qu'une offre correspond, vous la recevez par e-mail, avec son dossier.</p>
+                <div class="actions">
+                    <a class="btn btn-red" href="{{ route('alerte') }}">Créer mon alerte</a>
+                    <a class="btn btn-ghost-light" href="{{ route('offre') }}">Voir les appels d'offres</a>
+                </div>
+                <div class="sources" aria-label="Nos sources">
+                    <span>Journal officiel</span><span>La Nation</span><span>ARMP</span><span>PRMP</span>
+                </div>
             </div>
-            <div class="sources" aria-label="Nos sources">
-                <span>Journal officiel</span><span>La Nation</span><span>ARMP</span><span>PRMP</span>
+            <div class="hero-photo" aria-hidden="true">
+                <img src="{{ asset('assets/img/Photo%201.png') }}" alt="" width="420" height="443" fetchpriority="high">
             </div>
         </div>
     </section>
@@ -66,6 +71,7 @@
                                 <div>
                                     <div class="offer-org">{{ $item->autName }}</div>
                                     @if ($item->typeTitle)<span class="badge">{{ $item->typeTitle }}</span>@endif
+                                    @if (\Carbon\Carbon::parse($item->dateExpiration)->lte(now()->addDays(3)))<span class="badge badge-red">Clôture proche</span>@endif
                                 </div>
                             </div>
                             <div class="offer-title">{{ Str::limit($item->titre, 110) }}</div>
@@ -135,7 +141,7 @@
                     <h2>Ne ratez plus une offre qui vous concerne.</h2>
                     <p>Créez votre alerte en deux minutes : nous surveillons les publications pour vous.</p>
                 </div>
-                <a class="btn btn-light" href="{{ route('alerte') }}">Créer mon alerte</a>
+                <a class="btn btn-red" href="{{ route('alerte') }}">Créer mon alerte</a>
             </div>
         </div>
     </section>

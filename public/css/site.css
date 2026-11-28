@@ -7,8 +7,9 @@
   --blue: #0136ba;
   --blue-dark: #012a8f;
   --blue-soft: #e8eefb;
-  --red: #c8102e;
-  --red-soft: #fdecee;
+  --red: #ff5858;          /* rouge du logo */
+  --red-strong: #d93838;   /* même rouge, assez foncé pour du texte blanc ou du texte sur fond clair */
+  --red-soft: #ffeded;
   --green: #1d7a46;
   --green-soft: #e8f6ee;
   --amber: #a15c07;
@@ -45,7 +46,8 @@ p { margin: 0 0 1em; }
 .section-sm { padding: 40px 0; }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
 .section-head p { color: var(--muted); margin: 0; max-width: 620px; }
-.eyebrow { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red-strong); margin-bottom: 8px; }
+.eyebrow::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: var(--red); }
 .muted { color: var(--muted); }
 .small { font-size: .875rem; }
 .center { text-align: center; }
@@ -62,6 +64,8 @@ p { margin: 0 0 1em; }
 .nav .btn { margin-left: 6px; }
 .nav a.btn-primary, .nav a.btn-primary:hover { color: #fff; background: var(--blue); }
 .nav a.btn-primary:hover { background: var(--blue-dark); }
+.nav a.btn-red, .nav a.btn-red:hover { color: #fff; background: var(--red-strong); }
+.nav a.btn-red:hover { background: #bf2c2c; }
 .nav-toggle { display: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--ink); }
 @media (max-width: 900px) {
   .nav-toggle { display: block; }
@@ -76,8 +80,8 @@ p { margin: 0 0 1em; }
 .btn:hover { text-decoration: none; transform: translateY(-1px); }
 .btn-primary { background: var(--blue); color: #fff; }
 .btn-primary:hover { background: var(--blue-dark); color: #fff; }
-.btn-red { background: var(--red); color: #fff; }
-.btn-red:hover { background: #a50d26; color: #fff; }
+.btn-red { background: var(--red-strong); color: #fff; }
+.btn-red:hover { background: #bf2c2c; color: #fff; }
 .btn-outline { background: #fff; color: var(--blue); border-color: rgba(1, 54, 186, .35); }
 .btn-outline:hover { border-color: var(--blue); }
 .btn-ghost-light { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .4); }
@@ -89,6 +93,15 @@ p { margin: 0 0 1em; }
 
 /* ── Bandeau d'accueil ── */
 .hero { background: linear-gradient(135deg, var(--blue) 0%, #0a47d6 60%, #1f5be0 100%); color: #fff; padding: 72px 0 88px; position: relative; overflow: hidden; }
+.hero .container { position: relative; z-index: 1; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: end; gap: 24px; }
+.hero-photo { align-self: end; margin-bottom: -88px; }
+.hero-photo img { width: 100%; max-width: 420px; margin-left: auto; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .25)); }
+@media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .hero-photo { display: none; } }
+.hero .mark { position: relative; white-space: nowrap; }
+.hero .mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 6px; border-radius: 3px; background: var(--red); }
+.hero .eyebrow { color: #fff; }
+.hero .eyebrow::before { background: var(--red); }
 .hero::after { content: ""; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: rgba(255, 255, 255, .06); }
 .hero h1 { color: #fff; max-width: 760px; }
 .hero p.lead { font-size: 1.15rem; color: rgba(255, 255, 255, .86); max-width: 640px; }
@@ -120,7 +133,7 @@ p { margin: 0 0 1em; }
 .offer-meta strong { color: var(--text); }
 
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
-.badge-red { background: var(--red-soft); color: var(--red); }
+.badge-red { background: var(--red-soft); color: var(--red-strong); }
 .badge-green { background: var(--green-soft); color: var(--green); }
 .badge-amber { background: var(--amber-soft); color: var(--amber); }
 .badge-gray { background: #eef0f3; color: var(--muted); }
@@ -128,11 +141,12 @@ p { margin: 0 0 1em; }
 /* ── Étapes ── */
 .steps { counter-reset: step; }
 .step { position: relative; padding-top: 52px; }
-.step::before { counter-increment: step; content: counter(step); position: absolute; top: 0; left: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.step::before { counter-increment: step; content: counter(step); position: absolute; top: 0; left: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--red-strong); color: #fff; font-weight: 700; display: grid; place-items: center; }
 
 /* ── Tarifs ── */
 .price-card { display: flex; flex-direction: column; gap: 14px; }
-.price-card.featured { border: 2px solid var(--blue); position: relative; }
+.price-card { border-top: 4px solid var(--red); }
+.price-card.featured { border: 2px solid var(--blue); border-top-width: 4px; border-top-color: var(--red); position: relative; }
 .price-card.featured::before { content: "Le plus choisi"; position: absolute; top: -12px; left: 24px; background: var(--blue); color: #fff; font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .price { font-size: 2rem; font-weight: 800; color: var(--ink); line-height: 1; }
 .price small { font-size: .9rem; font-weight: 600; color: var(--muted); }
@@ -147,8 +161,8 @@ p { margin: 0 0 1em; }
 .input, select.input, textarea.input { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #cfd3da; border-radius: var(--radius-sm); background: #fff; font: inherit; color: var(--ink); }
 textarea.input { min-height: 120px; resize: vertical; }
 .input:focus { border-color: var(--blue); outline: 3px solid rgba(1, 54, 186, .15); }
-.field.has-error .input { border-color: var(--red); }
-.error-text { color: var(--red); font-size: .82rem; margin-top: 4px; }
+.field.has-error .input { border-color: var(--red-strong); }
+.error-text { color: var(--red-strong); font-size: .82rem; margin-top: 4px; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; }
 .check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--blue); }
 .search-bar { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; background: #fff; padding: 12px; border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, .15); }
@@ -159,7 +173,7 @@ textarea.input { min-height: 120px; resize: vertical; }
 .notice-info { background: var(--blue-soft); border-color: rgba(1, 54, 186, .2); color: var(--blue-dark); }
 .notice-success { background: var(--green-soft); border-color: rgba(29, 122, 70, .25); color: var(--green); }
 .notice-warning { background: var(--amber-soft); border-color: rgba(161, 92, 7, .25); color: var(--amber); }
-.notice-error { background: var(--red-soft); border-color: rgba(200, 16, 46, .25); color: var(--red); }
+.notice-error { background: var(--red-soft); border-color: rgba(217, 56, 56, .3); color: var(--red-strong); }
 
 /* ── Bandeau d'appel ── */
 .cta { background: var(--ink); color: #fff; border-radius: 20px; padding: 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
@@ -179,7 +193,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .pagination .active span { background: var(--blue); border-color: var(--blue); color: #fff; }
 
 /* ── Pied de page : bleu du site (#0136ba), décision du client ── */
-.site-footer { background: var(--blue); color: rgba(255, 255, 255, .85); padding: 56px 0 24px; margin-top: 64px; }
+.site-footer { background: var(--blue); color: rgba(255, 255, 255, .85); padding: 56px 0 24px; margin-top: 64px; border-top: 5px solid var(--red); }
 .site-footer a { color: #fff; }
 .site-footer h4 { color: #fff; font-size: .95rem; margin-bottom: 12px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }

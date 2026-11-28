@@ -30,7 +30,7 @@
                     <a class="btn btn-primary btn-sm" href="{{ route('alerte') }}">Mes alertes</a>
                 @else
                     <a href="{{ route('login') }}">Se connecter</a>
-                    <a class="btn btn-primary btn-sm" href="{{ route('alerte') }}">Créer une alerte</a>
+                    <a class="btn btn-red btn-sm" href="{{ route('alerte') }}">Créer une alerte</a>
                 @endauth
             </nav>
         </div>
