@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
     {
         \Carbon\Carbon::setLocale('fr');
 
+        // Transport « brevo » (API) pour les e-mails d'alertes.
+        \Illuminate\Support\Facades\Mail::extend('brevo', fn () => (new \Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory())
+            ->create(new \Symfony\Component\Mailer\Transport\Dsn('brevo+api', 'default', (string) config('services.brevo.key'))));
+
         // Parcours : un visiteur qui a commencé une alerte puis se connecte à un compte existant la retrouve
         // enregistrée, et continue vers la formule s'il n'a pas d'abonnement en cours.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($event) {

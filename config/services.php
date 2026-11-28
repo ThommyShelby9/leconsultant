@@ -30,4 +30,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Brevo : clé API réservée à l'envoi des alertes ; le SMTP (MAIL_*) sert aux autres e-mails.
+    'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+    ],
+
 ];

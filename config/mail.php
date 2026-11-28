@@ -34,6 +34,12 @@ return [
     */
 
     'mailers' => [
+
+        // Alertes : API de Brevo (clé réservée aux e-mails d'alertes, décision du client, novembre 2026).
+        'brevo' => [
+            'transport' => 'brevo',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
@@ -114,5 +120,10 @@ return [
             resource_path('views/vendor/mail'),
         ],
     ],
+
+    /*
+    | Canal des e-mails d'alertes : « brevo » en production, « log » en local (aucun envoi réel pendant les tests).
+    */
+    'alertes_mailer' => env('ALERTES_MAILER', 'log'),
 
 ];

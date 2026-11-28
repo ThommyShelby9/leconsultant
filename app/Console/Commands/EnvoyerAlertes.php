@@ -77,7 +77,7 @@ class EnvoyerAlertes extends Command
                 continue;
             }
             try {
-                Mail::to($user->email)->send(new AlerteOffres($user, array_column($items, 'offre')));
+                Mail::mailer(config('mail.alertes_mailer', 'log'))->to($user->email)->send(new AlerteOffres($user, array_column($items, 'offre')));
                 $now = now();
                 DB::table('alerte_envois')->insertOrIgnore(array_map(fn ($id, $it) => ['user_id' => $userId, 'offre_id' => $id, 'alerte_id' => $it['alerte'], 'sent_at' => $now],
                     array_keys($items), $items));
