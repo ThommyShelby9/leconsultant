@@ -30,23 +30,28 @@ use App\Http\Controllers\UserController;
 Route::get('/', [PageController::class, 'welcome'])
 ->name('welcome');
 
-Route::post('/register', [UserController::class, 'create'])
-    ->name('registration');
-
-
-Route::group(['prefix'=>'register' , 'middleware'=>'verAuthGroup' ], function(){
-
-    //Inscription des personnes physique
-    Route::get('physique', fn () => view('auth.register', ['type' => 1]))
-    ->name('register.physique');
-
-    //Inscription des personnes morales
-    Route::get('morale', fn () => view('auth.register', ['type' => 2]))
-    ->name('register.morale');
-
+// ── Parcours prospect imposé par le client (refonte, novembre 2026) :
+//    créer une alerte → choisir sa formule → créer son compte → payer → connexion automatique → alertes.
+//    Plus d'inscription gratuite ni d'essai. Un client connecté saute les étapes déjà faites.
+Route::controller(\App\Http\Controllers\user\AlertFlowController::class)->group(function () {
+    Route::get('creer-une-alerte', 'criteria')->name('alerte');
+    Route::post('creer-une-alerte', 'saveCriteria')->name('alerte.flow.save');
+    Route::get('tarifs', 'pricing')->name('tarifs');
+    Route::post('tarifs', 'choosePack')->name('tarifs.choose');
+    Route::get('creer-mon-compte', 'account')->name('flow.compte');
+    Route::post('creer-mon-compte', 'createAccount')->middleware('throttle:10,1')->name('flow.compte.save');
+    Route::middleware('auth:web')->group(function () {
+        Route::get('paiement', 'payment')->name('flow.paiement');
+        Route::post('paiement', 'pay')->middleware('throttle:10,1')->name('flow.paiement.go');
+    });
 });
+// Anciennes adresses d'inscription : vers le parcours.
+Route::redirect('register/physique', '/creer-une-alerte')->name('register.physique');
+Route::redirect('register/morale', '/creer-une-alerte')->name('register.morale');
 
-Route::get('abo', [AbonnementController::class , 'mesAbonnementsPage']);
+
+
+
 
 // Publique : les non-abonnés voient une invitation à s'abonner, la liste reste réservée aux abonnés (contrôleur).
 Route::get('appels-d-offres', [PageController::class, 'lesOffres'])
@@ -69,17 +74,8 @@ Route::post('apels-doffres-filtres',[ OffreController::class, 'rechercher'])
 
 Route::middleware(['auth:web' ])->group(function() {
 
-    Route::get('home', [PageController::class, 'welcome'] )
-    ->name('home');
-
-    Route::get('creation-alerte', [AlerteController::class, 'pageAlerte'] )
-    ->name('alerte.page');
-
-    Route::post('alerte/prendre/{type}', [AlerteController::class, 'alerteCreer'])
-    ->name('alerte.subscription');
-
-    Route::post('alerte/save', [AlerteController::class, 'alerte'])
-    ->name('alerte.save');
+    // Ancienne adresse d'accueil du client : vers ses alertes.
+    Route::redirect('home', '/mes-alertes')->name('home');
 
     Route::get('/compte',[CompteController::class , 'account'])->name('moncompte');
 
@@ -106,26 +102,17 @@ Route::middleware(['auth:web' ])->group(function() {
     Route::post('/description-save',[CompteController::class , 'surMoiSave'])
     ->name('moncompte.surMoi.save');
 
-    Route::get('/create_alerte',[AlerteController::class , 'alertePage'])
-    ->name('alerte');
 
 
 
 
 
+    // Mes alertes : plusieurs alertes par client.
+    Route::get('/mes-alertes', [AlerteController::class, 'index'])->name('mes-alertes');
+    Route::post('/mes-alertes/{id}/pause', [AlerteController::class, 'toggle'])->name('mes-alertes.toggle');
+    Route::delete('/mes-alertes/{id}', [AlerteController::class, 'destroy'])->name('mes-alertes.destroy');
     Route::get('/mes-abonnements',[AbonnementController::class , 'mesAbonnements'])
     ->name('mesAbonnements');
-
-
-    Route::post('profitez-des-14jsrs-dessaie',[AbonnementController::class, 'essaieSubscription'] )
-    ->name('pack.essaie');
-
-    Route::post('stop-dessaie',[AbonnementController::class, 'EssaieStop'] )
-    ->name('essaie.stop');
-
-
-    Route::get('subscription/{type}', [AbonnementController::class, 'packSubscription'])
-    ->name('pack.payant');
 
 
 
@@ -147,14 +134,8 @@ Route::middleware(['auth:web' ])->group(function() {
     Route::get('/settings',[CompteController::class , 'mesSettings'])
     ->name('mesSetting');
 
-
-    Route::post('/save-transaction', [AbonnementController::class, 'handleCallback'])->name('save-transaction');
-
     // Nouvelles routes PayPlus
-    Route::post('/subscription/initiate/{packId}', [AbonnementController::class, 'initiateSubscription'])->name('subscription.initiate');
     Route::post('/formation/initiate/{formationId}', [\App\Http\Controllers\user\FormationTicketController::class, 'initiateFormationPayment'])->name('formation.initiate');
-
-    Route::delete('admin/delete/{id}', [CategorieController::class, 'delete'])->name('admin.ca.delete');
 
     Route::get('/offre/details/{id}', [OffreController::class, 'getOfferDetails']);
 

@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'subscription' => \App\Http\Middleware\CheckSubscription::class,
         ]);
         $middleware->group('verAuthGroup', [\App\Http\Middleware\verAuth::class]);
+        // Rappels serveur à serveur de PayPlus : sans jeton CSRF (le paiement est revérifié auprès de PayPlus).
+        $middleware->validateCsrfTokens(except: ['payment/callback/*']);
         // Visiteur non connecté : page de connexion de l'espace demandé.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin/*') ? route('admin.login') : route('login'));
         // Déjà connecté sur une page « invité » : tableau de bord de l'espace demandé.

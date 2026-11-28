@@ -306,7 +306,7 @@ class PaymentService
                 ];
             }
 
-            $gatewayResponse = json_decode($transaction->gateway_response, true);
+            $gatewayResponse = json_decode((string) $transaction->gateway_response, true);
             $payPlusToken = $gatewayResponse['token'] ?? $transaction->payplus_token;
 
             if (!$payPlusToken) {

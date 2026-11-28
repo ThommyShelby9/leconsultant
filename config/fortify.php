@@ -60,7 +60,7 @@ return [
     |
     */
 
-    'home' => '/home',
+    'home' => '/mes-alertes',
 
     /*
     |--------------------------------------------------------------------------
@@ -131,7 +131,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), — pas d'inscription libre : le compte se crée dans le parcours (AlertFlowController)
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::updateProfileInformation(),

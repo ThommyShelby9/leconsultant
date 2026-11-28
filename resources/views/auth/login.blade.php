@@ -16,6 +16,9 @@
             <label class="check"><input type="checkbox" name="remember" value="1"> Rester connecté sur cet appareil</label>
             <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
         </form>
-        <p class="muted small center" style="margin:20px 0 0">Pas encore de compte ? <a href="{{ route('alerte') }}">Créez votre alerte</a> pour commencer.</p>
+        <div style="border-top:1px solid var(--border);margin-top:22px;padding-top:18px;text-align:center">
+            <p class="muted small" style="margin:0 0 10px">Pas encore de compte ? L'inscription commence par votre alerte : vos critères, votre formule, puis votre compte.</p>
+            <a class="btn btn-outline btn-block" href="{{ route('alerte') }}">Créer un compte</a>
+        </div>
     @endcomponent
 @endsection

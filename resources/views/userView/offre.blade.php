@@ -1,11 +1,10 @@
 @extends('layouts.site')
 
 @section('title', 'Appels d\'offres en cours — Le Consultant')
-@section('body_class', 'wide')
 
 @section('content')
     <section class="page-hero">
-        <div class="container container-wide">
+        <div class="container">
             <span class="eyebrow" style="color:#fff">Marchés publics</span>
             <h1>Appels d'offres en cours</h1>
             <p>Les offres publiées au Journal officiel, dans La Nation, à l'ARMP et par les PRMP, classées par date limite.</p>
@@ -13,7 +12,7 @@
     </section>
 
     <section class="section-sm">
-        <div class="container container-wide">
+        <div class="container">
             <form class="search-bar" action="{{ route('offre') }}" method="GET" role="search" style="box-shadow:var(--shadow)">
                 <label class="sr-only" for="q">Mots-clés ou référence</label>
                 <input class="input" id="q" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Mots-clés ou référence">

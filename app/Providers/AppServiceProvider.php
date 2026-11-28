@@ -35,22 +35,26 @@ class AppServiceProvider extends ServiceProvider
     {
         \Carbon\Carbon::setLocale('fr');
 
-        view()->composer([ 'adminView.autorite.*' , 'adminView.direction.*' , 'adminView.offre.*' , 'userView.alerte.create' ], function ($view)
+        // Parcours : un visiteur qui a commencé une alerte puis se connecte à un compte existant la retrouve
+        // enregistrée, et continue vers la formule s'il n'a pas d'abonnement en cours.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($event) {
+            if ($event->guard !== 'web' || !session()->has('flow.alerte')) {
+                return;
+            }
+            \App\Http\Controllers\user\AlertFlowController::storeAlert((int) $event->user->id, session()->pull('flow.alerte'));
+            session()->put('url.intended', \App\Support\Subscription::active((int) $event->user->id) ? route('mes-alertes') : route('tarifs'));
+        });
+
+        view()->composer([ 'adminView.autorite.*' , 'adminView.direction.*' , 'adminView.offre.*' ], function ($view)
         {
             $categ = Categorie::all();
             $view->with('les_categories', $categ );
         });
 
-        view()->composer(['adminView.offre.*' , 'userView.alerte.create'], function ($view)
+        view()->composer(['adminView.offre.*'], function ($view)
         {
             $mar = DB::table('types')->where('useFor','marche')->get(['id', 'title']);
             $view->with('les_types_marches', $mar );
-        });
-
-        view()->composer(['component.packs' , 'userView.abonnement' ], function ($view)
-        {
-            $pack = DB::table('packs')->where('payant',True)->get();
-            $view->with('les_packs', $pack );
         });
 
 
