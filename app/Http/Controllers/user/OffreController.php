@@ -18,87 +18,29 @@ use App\Support\Alert;
 
 class OffreController extends Controller
 {
+    /** Dossier d'une offre (PDF) : abonnés seulement, nom de fichier sans chemin. */
     function voirFichier($file){
-
-
-        if( file_exists('upload_files/'.$file) ){
-
-            // Type de contenu d'en-tête
-            header("Content-type: application/pdf");
-
-            header("Content-Length: " . filesize('upload_files/'.$file));
-
-            // Envoyez le fichier au navigateur.
-            readfile('upload_files/'.$file);
-
-        }else{
-            return back();
+        if (!\App\Support\Subscription::active(auth()->id())) {
+            Alert::warning('Abonnement requis', 'Abonnez-vous pour télécharger les dossiers des appels d\'offres.');
+            return redirect()->route('offre');
         }
-
+        $path = public_path('upload_files/' . basename((string) $file));
+        abort_unless(is_file($path), 404);
+        return response()->file($path, ['Content-Type' => 'application/pdf']);
     }
 
-    
+
   public function rechercher(Request $req)
-{
-    if (!auth()->check()) {
-        Alert::error('Non connecté', 'Vous devez vous connecter pour effectuer une recherche.');
-        return redirect()->back();
-    }
+  {
+      return redirect()->route('offre', array_filter($req->only(['search', 'categ', 'type']), fn ($v) => $v !== null && $v !== ''));
+  }
 
-    $user = auth()->user();
-    $has_valid_subscription = Abonnement::where('idUser', $user->id)
-        ->where('dateFin', '>', now())
-        ->exists();
 
-    if (!$has_valid_subscription) { // ✅ Corrigé
-        Alert::warning('Abonnement requis', 'Vous devez avoir un abonnement actif pour effectuer une recherche.');
-        return redirect()->back();
-    }
-
-    $query = DB::table('offres')
-        ->select([
-            'offres.*',
-            'autorites.logo as logo',
-            'types.title as typeTitle',
-            'categories.title as categTitle',
-            'autorites.name as autName',
-            'autorites.abreviation as autAbre'
-        ])
-        ->join('categories', 'offres.categ_id', '=', 'categories.id')
-        ->join('autorites', 'offres.ac_id', '=', 'autorites.id')
-        ->join('types', 'offres.domaine_activity', '=', 'types.id')
-        ->leftJoin('offre_type', 'offres.id', '=', 'offre_type.offre_id');
-
-    // ✅ Corrigé : empty() gère null ET ""
-    if (!empty($req['search'])) {
-        $query->where('offres.titre', 'like', '%' . $req['search'] . '%');
-    }
-
-    if (!empty($req['categ']) && $req['categ'] > 0) {
-        $query->where('offres.ac_id', '=', $req['categ']);
-    }
-
-    if (!empty($req['type']) && $req['type'] > 0) {
-        $query->where('types.id', '=', $req['type']);
-    }
-
-    $query->orderByDesc('offres.id');
-    $res = $query->paginate(4);
-
-    $types = Type::where('useFor', 'activite')->get();
-    $ac = Autorite::all();
-
-    return view('userView.offreRecherche', [
-        'offres' => $res,
-        'search' => $req['search'],
-        'categ'  => $req['categ'],
-        'types'  => $types,
-        'ac'     => $ac,
-        'type'   => $req['type']
-    ]);
-}
     
 public function getOfferDetails($id) {
+    if (!\App\Support\Subscription::active(auth()->id())) {
+        return response()->json(['error' => 'Abonnement requis'], 403);
+    }
     $offre = DB::table('offres')
         ->join('categories', 'offres.categ_id', 'categories.id')
         ->join('autorites', 'offres.ac_id', 'autorites.id')

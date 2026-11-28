@@ -48,8 +48,9 @@ Route::group(['prefix'=>'register' , 'middleware'=>'verAuthGroup' ], function(){
 
 Route::get('abo', [AbonnementController::class , 'mesAbonnementsPage']);
 
+// Publique : les non-abonnés voient une invitation à s'abonner, la liste reste réservée aux abonnés (contrôleur).
 Route::get('appels-d-offres', [PageController::class, 'lesOffres'])
-    ->name('offre')->middleware('auth');
+    ->name('offre');
 
 
 Route::get('nos-services', [PageController::class, 'lesServices'])

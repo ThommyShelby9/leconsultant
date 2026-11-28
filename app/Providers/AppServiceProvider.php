@@ -35,13 +35,13 @@ class AppServiceProvider extends ServiceProvider
     {
         \Carbon\Carbon::setLocale('fr');
 
-        view()->composer([ 'welcome', 'adminView.autorite.*' , 'adminView.direction.*' , 'adminView.offre.*' , 'userView.alerte.create' , 'userView.offre' ,  'userView.offreRecherche' ], function ($view)
+        view()->composer([ 'adminView.autorite.*' , 'adminView.direction.*' , 'adminView.offre.*' , 'userView.alerte.create' ], function ($view)
         {
             $categ = Categorie::all();
             $view->with('les_categories', $categ );
         });
 
-        view()->composer(['welcome','adminView.offre.*' , 'userView.alerte.create' , 'userView.offre' ,  'userView.offreRecherche'], function ($view)
+        view()->composer(['adminView.offre.*' , 'userView.alerte.create' , 'userView.offre' ,  'userView.offreRecherche'], function ($view)
         {
             $mar = DB::table('types')->where('useFor','marche')->get(['id', 'title']);
             $view->with('les_types_marches', $mar );
