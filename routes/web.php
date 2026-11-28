@@ -37,11 +37,11 @@ Route::post('/register', [UserController::class, 'create'])
 Route::group(['prefix'=>'register' , 'middleware'=>'verAuthGroup' ], function(){
 
     //Inscription des personnes physique
-    Route::get('physique', function(){ return view('auth.registerPhysique'); })
+    Route::get('physique', fn () => view('auth.register', ['type' => 1]))
     ->name('register.physique');
 
     //Inscription des personnes morales
-    Route::get('morale', function(){ return view('auth.registerMoral'); })
+    Route::get('morale', fn () => view('auth.register', ['type' => 2]))
     ->name('register.morale');
 
 });
