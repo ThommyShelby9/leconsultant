@@ -24,8 +24,11 @@ class OffreController extends Controller
             Alert::warning('Abonnement requis', 'Abonnez-vous pour télécharger les dossiers des appels d\'offres.');
             return redirect()->route('offre');
         }
-        $path = public_path('upload_files/' . basename((string) $file));
-        abort_unless(is_file($path), 404);
+        $name = basename((string) $file);
+        // Dossiers récents : stockage privé (storage/app/offres) ; anciens : public/upload_files.
+        $path = collect([storage_path('app/offres/' . $name), storage_path('app/private/offres/' . $name), public_path('upload_files/' . $name)])
+            ->first(fn ($p) => is_file($p));
+        abort_unless($path, 404);
         return response()->file($path, ['Content-Type' => 'application/pdf']);
     }
 

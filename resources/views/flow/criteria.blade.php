@@ -15,7 +15,13 @@
                     <input class="input" id="nom" name="nom" maxlength="80" value="{{ old('nom', $draft['nom'] ?? '') }}" placeholder="Ex. : Travaux à Cotonou">
                 </div>
 
-                @foreach ([['domaines', 'Domaines d\'activité', $domaines, 'title'], ['marches', 'Types de marché', $marches, 'title'], ['ac', 'Autorités contractantes', $autorites, 'name']] as [$name, $label, $items, $col])
+                <div class="field">
+                    <label for="mots_cles">Mots-clés <span class="muted">(facultatif)</span></label>
+                    <input class="input" id="mots_cles" name="mots_cles" maxlength="255" value="{{ old('mots_cles', $draft['mots_cles'] ?? '') }}" placeholder="Ex. : forage, informatique, réhabilitation">
+                    <div class="hint">Séparez les mots par des virgules : vous recevez les offres dont le titre contient au moins l'un d'eux.</div>
+                </div>
+
+                @foreach ([['domaines', 'Domaines d\'activité', $domaines, 'title'], ['marches', 'Types de marché', $marches, 'title'], ['zones', 'Zones', $zones, 'nom'], ['ac', 'Autorités contractantes', $autorites, 'name'], ['sources', 'Sources', $sources, 'title']] as [$name, $label, $items, $col])
                     @if ($items->isNotEmpty())
                         <fieldset class="field" style="border:0;padding:0;margin:0">
                             <legend style="font-weight:600;color:var(--ink);margin-bottom:8px">{{ $label }}</legend>

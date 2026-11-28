@@ -13,7 +13,7 @@
 
     <section class="section-sm">
         <div class="container">
-            <form class="search-bar" action="{{ route('offre') }}" method="GET" role="search" style="box-shadow:var(--shadow)">
+            <form class="search-bar search-bar-5" action="{{ route('offre') }}" method="GET" role="search" style="box-shadow:var(--shadow)">
                 <label class="sr-only" for="q">Mots-clés ou référence</label>
                 <input class="input" id="q" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Mots-clés ou référence">
                 <label class="sr-only" for="categ">Autorité contractante</label>
@@ -28,6 +28,13 @@
                     <option value="">Tous les types</option>
                     @foreach ($types as $item)
                         <option value="{{ $item->id }}" @selected(($filters['type'] ?? '') == $item->id)>{{ $item->title }}</option>
+                    @endforeach
+                </select>
+                <label class="sr-only" for="zone">Zone</label>
+                <select class="input" id="zone" name="zone">
+                    <option value="">Toutes les zones</option>
+                    @foreach ($zones as $z)
+                        <option value="{{ $z->id }}" @selected(($filters['zone'] ?? '') == $z->id)>{{ $z->nom }}</option>
                     @endforeach
                 </select>
                 <button class="btn btn-primary" type="submit">Filtrer</button>
@@ -79,6 +86,8 @@
                                     <dl style="display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0">
                                         <dt class="muted">Référence</dt><dd style="margin:0">{{ $item->reference }}</dd>
                                         <dt class="muted">Type</dt><dd style="margin:0">{{ $item->typeTitle ?: '—' }}</dd>
+                                        <dt class="muted">Zone</dt><dd style="margin:0">{{ $item->zone ?: '—' }}</dd>
+                                        <dt class="muted">Source</dt><dd style="margin:0">{{ $item->source ?: '—' }}</dd>
                                         <dt class="muted">Publiée le</dt><dd style="margin:0">{{ \Carbon\Carbon::parse($item->datePublication)->translatedFormat('d M Y') }}</dd>
                                         <dt class="muted">Clôture</dt><dd style="margin:0"><strong>{{ $closing->translatedFormat('d M Y') }}</strong></dd>
                                         <dt class="muted">Lieu de dépôt</dt><dd style="margin:0">{{ $item->lieu_depot ?: '—' }}</dd>

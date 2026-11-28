@@ -65,7 +65,8 @@ class OffreController extends Controller
     ]);
 
     // Stockage du fichier
-    $chemin = $req->file('fichier')->store('upload_files', 'public');
+    // Dossier rangé hors du dossier public : servi aux seuls abonnés par voirFichier.
+    $chemin = $req->file('fichier')->store('offres', 'local');
 
     // Création de l'offre
     $offre = new Offre();
@@ -93,62 +94,8 @@ class OffreController extends Controller
     }
 
     // Récupérer les IDs des types de marché de cette offre
-    $typeMarIds = DB::table('offre_type')
-        ->where('offre_id', $offre->id)
-        ->pluck('type_id')
-        ->toArray();
-
-    $acId = $offre->ac_id;
-
-    // Parcourir toutes les alertes et filtrer manuellement
-    // car marches/ac peuvent être en JSON ou en "1-2-3"
-    $alertes = Alerte::all();
-    $usersToNotify = collect();
-
-    foreach ($alertes as $alerte) {
-
-        // Décoder marches
-        $alerteMarches = json_decode($alerte->marches, true);
-        if (!is_array($alerteMarches)) {
-            $alerteMarches = explode('-', $alerte->marches);
-        }
-
-        // Décoder ac
-        $alerteAc = json_decode($alerte->ac, true);
-        if (!is_array($alerteAc)) {
-            $alerteAc = explode('-', $alerte->ac);
-        }
-
-        // Vérifier la correspondance
-        $matchMarche = count(array_intersect($typeMarIds, array_map('intval', $alerteMarches))) > 0;
-        $matchAc     = in_array((int) $acId, array_map('intval', $alerteAc));
-
-        if ($matchMarche && $matchAc) {
-            $user = User::find($alerte->idUser);
-            if ($user) {
-                $usersToNotify->push($user);
-            }
-        }
-    }
-
-    // Envoi des mails aux utilisateurs concernés
-    $autorite = Autorite::find($offre->ac_id)->name;
-
-    foreach ($usersToNotify as $user) {
-        $data = [
-            'offre'         => $offre,
-            'user'          => $user,
-            'autorite'      => $autorite,
-            'lien_offre'    => url('/appels-d-offres/' . $offre->id),
-            'fichier_offre' => url('storage/' . $offre->fichier),
-        ];
-
-        Mail::send('emails.offre_notification', $data, function ($message) use ($user) {
-            $message->subject('Nouvelle Alerte Correspondante')
-                ->from(config('mail.from.address'), config('mail.from.name'))
-                ->to($user->email);
-        });
-    }
+    // Les alertes ne partent plus ici, pendant la publication : la commande alertes:envoyer traite l'offre
+    // une fois stable (2 minutes sans modification), pour les seuls abonnés, en un e-mail par client.
 
     return redirect()->route('admin.offre.list')
         ->with('msg-success', "L'offre a été bien ajoutée.");

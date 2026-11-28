@@ -13,6 +13,9 @@ class Alerte extends Model
     protected $fillable = [
         'idUser',
         'details',
+        'mots_cles',
+        'localites',
+        'sources',
         'domaine_activity',
         'marches',
         'ac',

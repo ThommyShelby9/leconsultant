@@ -66,7 +66,8 @@ class PageController extends Controller
     {
         $types = Type::where('useFor', 'activite')->orderBy('title')->get();
         $ac = Autorite::orderBy('name')->get();
-        $filters = $request->only(['search', 'categ', 'type']);
+        $filters = $request->only(['search', 'categ', 'type', 'zone']);
+        $zones = \App\Models\Localite::where('actif', true)->orderBy('ordre')->orderBy('nom')->get();
         $locked = !\App\Support\Subscription::active(auth()->id());
 
         $offres = null;
@@ -80,14 +81,17 @@ class PageController extends Controller
                 ->when((int) ($filters['categ'] ?? 0), fn ($q, $v) => $q->where('offres.ac_id', $v))
                 ->when((int) ($filters['type'] ?? 0), fn ($q, $v) => $q->where(fn ($w) => $w->where('offres.domaine_activity', $v)
                     ->orWhereExists(fn ($e) => $e->selectRaw('1')->from('offre_type')->whereColumn('offre_type.offre_id', 'offres.id')->where('offre_type.type_id', $v))))
+                ->when((int) ($filters['zone'] ?? 0), fn ($q, $v) => $q->where('offres.localite_id', $v))
+                ->leftJoin('localites', 'localites.id', '=', 'offres.localite_id')
+                ->leftJoin('types as src', 'src.id', '=', 'offres.source_id')
                 ->orderBy('offres.dateExpiration')
-                ->select(['offres.id', 'offres.titre', 'offres.reference', 'offres.lieu_depot', 'offres.datePublication', 'offres.dateExpiration',
+                ->select(['localites.nom as zone', 'src.title as source','offres.id', 'offres.titre', 'offres.reference', 'offres.lieu_depot', 'offres.datePublication', 'offres.dateExpiration',
                     'offres.dateOuverture', 'offres.heureOuverture', 'offres.fichier', 'categories.title as categTitle', 'autorites.logo as logo',
                     'autorites.name as autName', $typeTitle])
                 ->paginate(24)->withQueryString(); // 24 = 4 lignes de 6 cartes
         }
 
-        return view('userView.offre', compact('offres', 'types', 'ac', 'filters', 'locked'));
+        return view('userView.offre', compact('offres', 'types', 'ac', 'zones', 'filters', 'locked'));
     }
 
     function lesServices(){

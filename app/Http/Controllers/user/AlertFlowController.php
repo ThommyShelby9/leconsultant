@@ -34,6 +34,8 @@ class AlertFlowController extends Controller
             'domaines' => Type::where('useFor', 'activite')->orderBy('title')->get(),
             'marches' => Type::where('useFor', 'marche')->orderBy('title')->get(),
             'autorites' => Autorite::orderBy('name')->get(),
+            'zones' => \App\Models\Localite::where('actif', true)->orderBy('ordre')->orderBy('nom')->get(),
+            'sources' => Type::where('useFor', 'source')->orderBy('id')->get(),
             'draft' => session(self::S_ALERT, []),
             'step' => 1,
         ]);
@@ -46,12 +48,19 @@ class AlertFlowController extends Controller
             'domaines' => ['nullable', 'array'], 'domaines.*' => ['integer', Rule::exists('types', 'id')->where('useFor', 'activite')],
             'marches' => ['nullable', 'array'], 'marches.*' => ['integer', Rule::exists('types', 'id')->where('useFor', 'marche')],
             'ac' => ['nullable', 'array'], 'ac.*' => ['integer', 'exists:autorites,id'],
+            'zones' => ['nullable', 'array'], 'zones.*' => ['integer', 'exists:localites,id'],
+            'sources' => ['nullable', 'array'], 'sources.*' => ['integer', Rule::exists('types', 'id')->where('useFor', 'source')],
+            'mots_cles' => ['nullable', 'string', 'max:255'],
         ]);
         $draft = [
             'nom' => trim((string) ($data['nom'] ?? '')),
             'domaines' => array_values(array_map('intval', $data['domaines'] ?? [])),
             'marches' => array_values(array_map('intval', $data['marches'] ?? [])),
             'ac' => array_values(array_map('intval', $data['ac'] ?? [])),
+            'zones' => array_values(array_map('intval', $data['zones'] ?? [])),
+            'sources' => array_values(array_map('intval', $data['sources'] ?? [])),
+            // Mots-clés : séparés par des virgules, nettoyés, 10 au plus.
+            'mots_cles' => implode(', ', array_slice(array_values(array_unique(array_filter(array_map(fn ($w) => trim(preg_replace('/\s+/', ' ', $w)), explode(',', (string) ($data['mots_cles'] ?? ''))), fn ($w) => mb_strlen($w) >= 2))), 0, 10)),
         ];
 
         // Client connecté : l'alerte est enregistrée tout de suite ; il ne passe aux tarifs que s'il n'a pas d'abonnement.
@@ -178,6 +187,9 @@ class AlertFlowController extends Controller
             ($d = $names($draft['domaines'] ?? [], Type::class, 'title')) ? 'Domaines : ' . implode(', ', $d) : null,
             ($m = $names($draft['marches'] ?? [], Type::class, 'title')) ? 'Marchés : ' . implode(', ', $m) : null,
             ($a = $names($draft['ac'] ?? [], Autorite::class, 'name')) ? 'Autorités : ' . implode(', ', $a) : null,
+            ($z = $names($draft['zones'] ?? [], \App\Models\Localite::class, 'nom')) ? 'Zones : ' . implode(', ', $z) : null,
+            ($so = $names($draft['sources'] ?? [], Type::class, 'title')) ? 'Sources : ' . implode(', ', $so) : null,
+            ($draft['mots_cles'] ?? '') !== '' ? 'Mots-clés : ' . $draft['mots_cles'] : null,
         ]);
         $summary = ($draft['nom'] ?? '') !== '' ? $draft['nom'] . ' — ' : '';
         return Alerte::create([
@@ -186,6 +198,9 @@ class AlertFlowController extends Controller
             'domaine_activity' => json_encode($draft['domaines'] ?? []),
             'marches' => json_encode($draft['marches'] ?? []),
             'ac' => json_encode($draft['ac'] ?? []),
+            'localites' => json_encode($draft['zones'] ?? []),
+            'sources' => json_encode($draft['sources'] ?? []),
+            'mots_cles' => ($draft['mots_cles'] ?? '') !== '' ? $draft['mots_cles'] : null,
             'dateDebut' => now(),
             'stop' => false,
         ]);
