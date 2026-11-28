@@ -13,46 +13,12 @@ use App\Models\Offre;
 use App\Models\Pageservice;
 use App\Models\Formation;
 use App\Models\Type;
-use GoogleSearchResults;
 use Illuminate\Support\Facades\Log;
-use jcobhams\NewsApi\NewsApi;
 
 class PageController extends Controller
 {
 
 
-    public function getBeninNews()
-    {
-        $newsapi = new NewsApi('a9fa759e6b5a460e97dd4c90992ca6f4');
-    
-        $params = [
-            'q' => 'Bénin',
-            'language' => 'fr',
-            'country' => 'bj', // Code pays pour le Bénin
-            'pageSize' => 10,
-        ];
-    
-        try {
-            $top_headlines = $newsapi->getTopHeadlines(
-                $params['q'],
-                null,
-                $params['country'],
-                null,
-                $params['pageSize'],
-                1
-            );
-    
-            if (isset($top_headlines->articles) && !empty($top_headlines->articles)) {
-                return $top_headlines->articles;
-            } else {
-                return [];
-            }
-        } catch (\Exception $e) {
-            // Gérer l'erreur ici, par exemple en la journalisant
-            Log::error('Erreur lors de la récupération des actualités: ' . $e->getMessage());
-            return [];
-        }
-    }
     public function welcome()
     {
         $user = null;
@@ -79,20 +45,16 @@ class PageController extends Controller
             ->orderBy('offres.dateExpiration')
             ->get(['offres.*', 'types.title as typeTitle', 'categories.title as categTitle', 'autorites.name as autName', 'autorites.logo as logo', 'autorites.abreviation as autAbre']);
     
-        // Limiter l'affichage à 4 offres pour le premier affichage
-        $offresAffichees = $allOffres->take(4);
-    
-        $news = $this->getBeninNews(); 
-    
+        // Accueil refait (novembre 2026) : 6 dernières offres et tarifs, sans le bloc d'actualités NewsAPI
+        // (le Bénin n'est pas couvert par NewsAPI : l'appel échouait à chaque visite).
         return view('welcome', [
-            'offres' => $offresAffichees,
-            'allOffres' => $allOffres, // Passer toutes les offres à la vue
+            'offres' => $allOffres->take(6),
             'types' => $types,
             'ac' => $ac,
             'hasActiveSubscription' => $hasActiveSubscription,
             'user' => $user,
-            'news' => $news,
-            'totalOffres' => $allOffres->count(), // Passer le nombre total d'offres
+            'packs' => \App\Models\Pack::orderBy('prix')->get(),
+            'totalOffres' => $allOffres->count(),
         ]);
     }
     

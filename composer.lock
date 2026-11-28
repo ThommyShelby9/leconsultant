@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b65516a1bea62ef648b89bf8e1a66c3e",
+    "content-hash": "3af275a26d2fa76f587858ed6a3eb32d",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1465,54 +1465,6 @@
             ],
             "time": "2026-08-24T17:13:02+00:00",
             "published-time": "2026-08-24T17:13:22+00:00"
-        },
-        {
-            "name": "jcobhams/newsapi",
-            "version": "v1.0.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/jcobhams/newsapi-php.git",
-                "reference": "5961d7e1b1493fe7493d278bada2dba1f5481471"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/jcobhams/newsapi-php/zipball/5961d7e1b1493fe7493d278bada2dba1f5481471",
-                "reference": "5961d7e1b1493fe7493d278bada2dba1f5481471",
-                "shasum": ""
-            },
-            "require": {
-                "guzzlehttp/guzzle": "6 - 7",
-                "php": ">=5.6"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "6 - 9"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "jcobhams\\NewsApi\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Joseph Cobhams",
-                    "email": "jcobhams@gmail.com"
-                }
-            ],
-            "description": "A PHP client for NewsApi",
-            "keywords": [
-                "newsapi"
-            ],
-            "support": {
-                "issues": "https://github.com/jcobhams/newsapi-php/issues",
-                "source": "https://github.com/jcobhams/newsapi-php/tree/v1.0.1"
-            },
-            "time": "2023-02-19T16:24:49+00:00",
-            "published-time": "2023-02-19T16:26:23+00:00"
         },
         {
             "name": "kkiapay/kkiapay-php",
@@ -4556,69 +4508,6 @@
             },
             "time": "2026-09-20T15:02:00+00:00",
             "published-time": "2026-09-20T15:20:25+00:00"
-        },
-        {
-            "name": "serpapi/google-search-results-php",
-            "version": "1.2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/serpapi/google-search-results-php.git",
-                "reference": "aacd3312832bf152bc4578a2deab62b4a1e54fe8"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/serpapi/google-search-results-php/zipball/aacd3312832bf152bc4578a2deab62b4a1e54fe8",
-                "reference": "aacd3312832bf152bc4578a2deab62b4a1e54fe8",
-                "shasum": ""
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-json": "*",
-                "php": ">=5.4.0"
-            },
-            "require-dev": {
-                "php": ">=5.5.7",
-                "phpunit/phpunit": "^7.0"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "restclient.php",
-                    "google-search-results.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Victor Benarbia",
-                    "email": "victor@serpapi.com",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Google search result via Serp API",
-            "homepage": "http://github.com/serpapi/google-search-results-php",
-            "keywords": [
-                "SERP",
-                "api",
-                "client",
-                "curl",
-                "google",
-                "json",
-                "localisation",
-                "rest",
-                "result",
-                "search",
-                "xml"
-            ],
-            "support": {
-                "issues": "http://github.com/serpapi/google-search-results-php/issues",
-                "source": "https://github.com/serpapi/google-search-results-php/tree/1.2.0"
-            },
-            "time": "2019-03-31T04:12:00+00:00",
-            "published-time": "2019-04-06T03:29:51+00:00"
         },
         {
             "name": "spomky-labs/cbor-php",
