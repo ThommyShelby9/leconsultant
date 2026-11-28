@@ -1,10 +1,11 @@
 @extends('layouts.site')
 
 @section('title', 'Appels d\'offres en cours — Le Consultant')
+@section('body_class', 'wide')
 
 @section('content')
     <section class="page-hero">
-        <div class="container">
+        <div class="container container-wide">
             <span class="eyebrow" style="color:#fff">Marchés publics</span>
             <h1>Appels d'offres en cours</h1>
             <p>Les offres publiées au Journal officiel, dans La Nation, à l'ARMP et par les PRMP, classées par date limite.</p>
@@ -12,7 +13,7 @@
     </section>
 
     <section class="section-sm">
-        <div class="container">
+        <div class="container container-wide">
             <form class="search-bar" action="{{ route('offre') }}" method="GET" role="search" style="box-shadow:var(--shadow)">
                 <label class="sr-only" for="q">Mots-clés ou référence</label>
                 <input class="input" id="q" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Mots-clés ou référence">
@@ -48,39 +49,50 @@
                 <p class="muted small" style="margin:18px 0">{{ $offres->total() }} offre{{ $offres->total() > 1 ? 's' : '' }} en cours{{ array_filter($filters) ? ' pour ces critères' : '' }}.
                     @if (array_filter($filters))<a href="{{ route('offre') }}">Effacer les filtres</a>@endif</p>
 
-                @forelse ($offres as $item)
-                    @php($closing = \Carbon\Carbon::parse($item->dateExpiration))
-                    <article class="card offer" style="margin-bottom:14px">
-                        <div class="offer-top">
-                            <img class="offer-logo" src="{{ $item->logo ? asset($item->logo) : asset('default_offres.jpg') }}" alt="" loading="lazy">
-                            <div style="flex:1">
-                                <div class="offer-org">{{ $item->autName }} · {{ $item->categTitle }}</div>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+                @if ($offres->isEmpty())
+                    <div class="card empty">Aucune offre en cours pour ces critères. <a href="{{ route('alerte') }}">Créez une alerte</a> : vous serez prévenu dès qu'une offre correspondra.</div>
+                @else
+                    <div class="grid-offers">
+                        @foreach ($offres as $item)
+                            @php($closing = \Carbon\Carbon::parse($item->dateExpiration))
+                            <article class="card offer-card">
+                                <div class="offer-top">
+                                    <img class="offer-logo" src="{{ $item->logo ? asset($item->logo) : asset('default_offres.jpg') }}" alt="" loading="lazy">
+                                    <div class="offer-org">{{ $item->autName }}</div>
+                                </div>
+                                <div class="badges">
                                     @if ($item->typeTitle)<span class="badge">{{ $item->typeTitle }}</span>@endif
                                     @if ($closing->lte(now()->addDays(3)))<span class="badge badge-red">Clôture proche</span>@endif
                                 </div>
-                            </div>
-                        </div>
-                        <div class="offer-title" style="font-size:1.08rem">{{ $item->titre }}</div>
-                        <div class="offer-meta">
-                            <span>Réf. <strong>{{ $item->reference }}</strong></span>
-                            <span>Publiée le <strong>{{ \Carbon\Carbon::parse($item->datePublication)->translatedFormat('d M Y') }}</strong></span>
-                            <span>Clôture <strong>{{ $closing->translatedFormat('d M Y') }}</strong></span>
-                        </div>
-                        <details>
-                            <summary style="cursor:pointer;color:var(--blue);font-weight:600">Voir le détail</summary>
-                            <dl style="display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:14px 0 0">
-                                <dt class="muted">Lieu de dépôt</dt><dd style="margin:0">{{ $item->lieu_depot ?: '—' }}</dd>
-                                <dt class="muted">Ouverture des plis</dt><dd style="margin:0">{{ $item->dateOuverture ? \Carbon\Carbon::parse($item->dateOuverture)->translatedFormat('d M Y') : '—' }}{{ $item->heureOuverture ? ' à ' . substr($item->heureOuverture, 0, 5) : '' }}</dd>
-                            </dl>
-                            @if ($item->fichier)
-                                <a class="btn btn-primary btn-sm" style="margin-top:14px" href="{{ route('voirFichier', ['file' => basename($item->fichier)]) }}" target="_blank" rel="noopener">Télécharger le dossier (PDF)</a>
-                            @endif
-                        </details>
-                    </article>
-                @empty
-                    <div class="card empty">Aucune offre en cours pour ces critères. <a href="{{ route('alerte') }}">Créez une alerte</a> : vous serez prévenu dès qu'une offre correspondra.</div>
-                @endforelse
+                                <div class="offer-title" title="{{ $item->titre }}">{{ $item->titre }}</div>
+                                <div class="dates">
+                                    <span>Publiée <strong>{{ \Carbon\Carbon::parse($item->datePublication)->translatedFormat('d M Y') }}</strong></span>
+                                    <span>Clôture <strong>{{ $closing->translatedFormat('d M Y') }}</strong></span>
+                                </div>
+                                <button class="btn btn-outline btn-block" type="button" data-dialog="offre-{{ $item->id }}">Détail</button>
+                            </article>
+
+                            <dialog class="sheet" id="offre-{{ $item->id }}" aria-labelledby="offre-{{ $item->id }}-t">
+                                <button class="sheet-close" type="button" data-close aria-label="Fermer">&times;</button>
+                                <div class="sheet-body">
+                                    <div class="offer-org">{{ $item->autName }} · {{ $item->categTitle }}</div>
+                                    <h3 id="offre-{{ $item->id }}-t" style="margin:6px 0 14px">{{ $item->titre }}</h3>
+                                    <dl style="display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0">
+                                        <dt class="muted">Référence</dt><dd style="margin:0">{{ $item->reference }}</dd>
+                                        <dt class="muted">Type</dt><dd style="margin:0">{{ $item->typeTitle ?: '—' }}</dd>
+                                        <dt class="muted">Publiée le</dt><dd style="margin:0">{{ \Carbon\Carbon::parse($item->datePublication)->translatedFormat('d M Y') }}</dd>
+                                        <dt class="muted">Clôture</dt><dd style="margin:0"><strong>{{ $closing->translatedFormat('d M Y') }}</strong></dd>
+                                        <dt class="muted">Lieu de dépôt</dt><dd style="margin:0">{{ $item->lieu_depot ?: '—' }}</dd>
+                                        <dt class="muted">Ouverture des plis</dt><dd style="margin:0">{{ $item->dateOuverture ? \Carbon\Carbon::parse($item->dateOuverture)->translatedFormat('d M Y') : '—' }}{{ $item->heureOuverture ? ' à ' . substr($item->heureOuverture, 0, 5) : '' }}</dd>
+                                    </dl>
+                                    @if ($item->fichier)
+                                        <a class="btn btn-primary" style="margin-top:18px" href="{{ route('voirFichier', ['file' => basename($item->fichier)]) }}" target="_blank" rel="noopener">Télécharger le dossier (PDF)</a>
+                                    @endif
+                                </div>
+                            </dialog>
+                        @endforeach
+                    </div>
+                @endif
 
                 {{ $offres->links('includes.pagination') }}
             @endif

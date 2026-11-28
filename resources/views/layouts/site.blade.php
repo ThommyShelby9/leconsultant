@@ -10,7 +10,7 @@
     <script>document.documentElement.className = 'js';</script>
     @stack('head')
 </head>
-<body>
+<body class="@yield('body_class')">
     @include('includes.flash')
 
     <header class="site-header">

@@ -25,6 +25,17 @@
     items.forEach(function (el) { el.classList.add('visible'); });
   }
 
+  // Fenêtres <dialog> : bouton [data-dialog="id"] pour ouvrir, [data-close] ou clic hors du cadre pour fermer
+  document.querySelectorAll('[data-dialog]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = document.getElementById(b.getAttribute('data-dialog'));
+      if (d && d.showModal) d.showModal();
+    });
+  });
+  document.querySelectorAll('dialog').forEach(function (d) {
+    d.addEventListener('click', function (ev) { if (ev.target === d || ev.target.hasAttribute('data-close')) d.close(); });
+  });
+
   // Confirmation avant une action sensible : <form data-confirm="Message">
   document.querySelectorAll('form[data-confirm]').forEach(function (f) {
     f.addEventListener('submit', function (ev) {

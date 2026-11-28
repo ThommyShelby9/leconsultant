@@ -84,7 +84,7 @@ class PageController extends Controller
                 ->select(['offres.id', 'offres.titre', 'offres.reference', 'offres.lieu_depot', 'offres.datePublication', 'offres.dateExpiration',
                     'offres.dateOuverture', 'offres.heureOuverture', 'offres.fichier', 'categories.title as categTitle', 'autorites.logo as logo',
                     'autorites.name as autName', $typeTitle])
-                ->paginate(12)->withQueryString();
+                ->paginate(24)->withQueryString(); // 24 = 4 lignes de 6 cartes
         }
 
         return view('userView.offre', compact('offres', 'types', 'ac', 'filters', 'locked'));
@@ -98,8 +98,9 @@ class PageController extends Controller
     }
 
     function lesFormations(){
-        $form = DB::table('formations')
-        ->paginate(4);
+        // Formations à venir d'abord, 9 par page.
+        $form = DB::table('formations')->orderByRaw('firstDate < CURDATE()')->orderBy('firstDate')
+        ->paginate(9);
 
         //$form = Formation::all();
 
@@ -182,7 +183,7 @@ class PageController extends Controller
     
 
     function voirFormation($id , $name){
-        $form = Formation::find($id);
+        $form = Formation::findOrFail($id);
         return view('formationItem',['formation'=>$form]);
     }
 
