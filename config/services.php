@@ -35,4 +35,12 @@ return [
         'key' => env('BREVO_API_KEY'),
     ],
 
+    // Claude (Anthropic) : même intégration que WhatsPAY, avec une clé dédiée au Consultant (jamais partagée).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),   // extraction des avis : rapide et économique
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 60),
+        'max_appels_mois' => (int) env('ANTHROPIC_MAX_APPELS_MOIS', 150), // garde-fou : l'OCR passe toujours en premier
+    ],
+
 ];

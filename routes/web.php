@@ -53,6 +53,11 @@ Route::redirect('register/morale', '/creer-une-alerte')->name('register.morale')
 
 
 
+// Pages légales (valeurs dans config/legal.php).
+Route::view('mentions-legales', 'legal.mentions')->name('legal.mentions');
+Route::view('conditions-generales-de-vente', 'legal.cgv')->name('legal.cgv');
+Route::view('confidentialite', 'legal.confidentialite')->name('legal.confidentialite');
+
 // Publique : les non-abonnés voient une invitation à s'abonner, la liste reste réservée aux abonnés (contrôleur).
 Route::get('appels-d-offres', [PageController::class, 'lesOffres'])
     ->name('offre');

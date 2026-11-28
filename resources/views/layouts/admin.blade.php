@@ -18,7 +18,7 @@
             <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('assets/img/Logoconsultant%201.png') }}" alt="Le Consultant"></a>
             @php($nav = [
                 [null, [['admin.home', 'Tableau de bord', []]]],
-                ['Contenus', [['admin.offre.list', 'Appels d\'offres', [2]], ['admin.formation.list', 'Formations', [3]], ['adminSite.services.list', 'Services du site', [3]]]],
+                ['Contenus', [['admin.offre.list', 'Appels d\'offres', [2]], ['admin.collecte.index', 'Offres collectées', [2]], ['admin.collecte.journal', 'Lire un journal', [2]], ['admin.collecte.sources', 'Sources de collecte', [2]], ['admin.formation.list', 'Formations', [3]], ['adminSite.services.list', 'Services du site', [3]]]],
                 ['Référentiels', [['admin.ac.list', 'Autorités contractantes', [2]], ['admin.categorie.list', 'Catégories d\'autorités', [2]], ['admin.direction.list', 'Directions et services', [2]], ['admin.type.list', 'Types et sources', [2]], ['admin.zone.list', 'Zones', [2]]]],
                 ['Clients et ventes', [['admin.client.list', 'Clients', [1]], ['admin.paiement.list', 'Paiements', [1]], ['admin.pack.list', 'Formules', [1]]]],
                 ['Équipe', [['admin.colab.list', 'Collaborateurs', [1]], ['admin.password', 'Mon mot de passe', []]]],

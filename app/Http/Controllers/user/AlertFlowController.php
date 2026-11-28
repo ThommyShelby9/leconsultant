@@ -34,7 +34,7 @@ class AlertFlowController extends Controller
             'domaines' => Type::where('useFor', 'activite')->orderBy('title')->get(),
             'marches' => Type::where('useFor', 'marche')->orderBy('title')->get(),
             'autorites' => Autorite::orderBy('name')->get(),
-            'zones' => \App\Models\Localite::where('actif', true)->orderBy('ordre')->orderBy('nom')->get(),
+            'zones' => \App\Models\Localite::where('actif', true)->where('type', 'departement')->orderBy('ordre')->orderBy('nom')->get(),
             'sources' => Type::where('useFor', 'source')->orderBy('id')->get(),
             'draft' => session(self::S_ALERT, []),
             'natures' => \App\Support\MarchesPublics::NATURES,

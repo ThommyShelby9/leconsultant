@@ -28,7 +28,7 @@
                 <details @if (array_filter(array_intersect_key($draft, array_flip(['procedures', 'marches', 'ac', 'portees', 'financements', 'sources', 'montant_min', 'mpme_seulement'])))) open @endif style="border:1px solid var(--border);border-radius:12px;padding:14px 16px">
                     <summary style="cursor:pointer;font-weight:700;color:var(--blue)">Critères avancés (procédure, autorité, financement, montant…)</summary>
                     <div class="form-grid" style="margin-top:16px">
-                        @foreach ([['procedures', 'Procédure de passation', $procedures, null], ['marches', 'Types de marché', $marches, 'title'], ['ac', 'Autorités contractantes', $autorites, 'name'],
+                        @foreach ([['procedures', 'Procédure de passation', $procedures, null], ['ac', 'Autorités contractantes', $autorites, 'name'],
                                    ['portees', 'Portée', $portees, null], ['financements', 'Financement', $financements, null], ['sources', 'Sources', $sources, 'title']] as [$name, $label, $items, $col])
                             @include('flow._chips')
                         @endforeach

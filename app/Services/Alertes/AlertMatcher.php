@@ -30,7 +30,11 @@ class AlertMatcher
         if (($a = $ids($alerte->ac)) && !in_array((int) $offre->ac_id, $a, true)) {
             return false;
         }
-        if (($l = $ids($alerte->localites ?? null)) && !in_array((int) ($offre->localite_id ?? 0), $l, true)) {
+        // Zone : une alerte sur un département couvre aussi les offres situées dans ses communes.
+        static $parents = null;
+        $parents ??= \Illuminate\Support\Facades\DB::table('localites')->whereNotNull('parent_id')->pluck('parent_id', 'id')->map(fn ($v) => (int) $v)->all();
+        $zone = (int) ($offre->localite_id ?? 0);
+        if (($l = $ids($alerte->localites ?? null)) && !in_array($zone, $l, true) && !in_array($parents[$zone] ?? -1, $l, true)) {
             return false;
         }
         if (($s = $ids($alerte->sources ?? null)) && !in_array((int) ($offre->source_id ?? 0), $s, true)) {

@@ -7,3 +7,12 @@ Schedule::command('abonnement:expire')->dailyAt('01:00');
 
 // Alertes : nouvelles offres envoyées chaque minute (jamais pendant la publication : 2 minutes sans modification).
 Schedule::command('alertes:envoyer')->everyMinute()->withoutOverlapping(10);
+
+// Collecte automatique des avis (3 fois par jour, heure du Bénin) : propositions soumises à l'approbation de l'équipe.
+Schedule::command('collecte:lancer')->dailyAt('06:00')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);
+Schedule::command('collecte:lancer')->dailyAt('12:00')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);
+Schedule::command('collecte:lancer')->dailyAt('18:00')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);
+// Second contrôle des doublons des offres collectées (offres saisies à la main entre deux collectes).
+Schedule::command('collecte:doublons')->hourly()->withoutOverlapping(30);
+// Référentiels : nouvelles autorités contractantes du portail national (chaque lundi).
+Schedule::command('referentiels:synchroniser')->weeklyOn(1, '05:30')->timezone('Africa/Porto-Novo')->withoutOverlapping(60);

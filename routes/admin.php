@@ -31,6 +31,19 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('pack/save', 'savePack')->middleware('admin.role:1')->name('pack.save');
         Route::post('pack/durees', 'saveDurees')->middleware('admin.role:1')->name('pack.durees');
     });
+    // Collecte automatique : file d'approbation et sources (rédacteur).
+    Route::middleware(['auth:admin', 'admin.role:2'])->prefix('collecte')->name('collecte.')->controller(\App\Http\Controllers\CollecteController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('sources', 'sources')->name('sources');
+        Route::post('sources', 'saveSource')->name('sources.save');
+        Route::post('sources/{id}/activation', 'toggleSource')->name('sources.toggle');
+        Route::post('sources/{id}/lancer', 'lancer')->middleware('throttle:6,1')->name('sources.lancer');
+        Route::get('{id}', 'voir')->whereNumber('id')->name('voir');
+        Route::post('{id}/rejeter', 'rejeter')->whereNumber('id')->name('rejeter');
+        Route::post('{id}/appliquer', 'appliquer')->whereNumber('id')->name('appliquer');
+        Route::get('journal', 'journal')->name('journal');
+        Route::post('journal', 'lireJournal')->middleware('throttle:10,1')->name('journal.lire');
+    });
 
 
     //Route::get('/',[AdminController::class, 'dashBoard']   )->middleware('auth:admin');

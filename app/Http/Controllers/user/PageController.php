@@ -67,7 +67,7 @@ class PageController extends Controller
         $types = Type::where('useFor', 'activite')->orderBy('title')->get();
         $ac = Autorite::orderBy('name')->get();
         $filters = $request->only(['search', 'categ', 'type', 'zone']);
-        $zones = \App\Models\Localite::where('actif', true)->orderBy('ordre')->orderBy('nom')->get();
+        $zones = \App\Models\Localite::where('actif', true)->where('type', 'departement')->orderBy('ordre')->orderBy('nom')->get();
         $locked = !\App\Support\Subscription::active(auth()->id());
 
         $offres = null;
@@ -81,7 +81,8 @@ class PageController extends Controller
                 ->when((int) ($filters['categ'] ?? 0), fn ($q, $v) => $q->where('offres.ac_id', $v))
                 ->when((int) ($filters['type'] ?? 0), fn ($q, $v) => $q->where(fn ($w) => $w->where('offres.domaine_activity', $v)
                     ->orWhereExists(fn ($e) => $e->selectRaw('1')->from('offre_type')->whereColumn('offre_type.offre_id', 'offres.id')->where('offre_type.type_id', $v))))
-                ->when((int) ($filters['zone'] ?? 0), fn ($q, $v) => $q->where('offres.localite_id', $v))
+                ->when((int) ($filters['zone'] ?? 0), fn ($q, $v) => $q->where(fn ($w) => $w->where('offres.localite_id', $v)
+                    ->orWhereIn('offres.localite_id', \App\Models\Localite::where('parent_id', $v)->select('id')))) // département et ses communes
                 ->leftJoin('localites', 'localites.id', '=', 'offres.localite_id')
                 ->leftJoin('types as src', 'src.id', '=', 'offres.source_id')
                 ->orderBy('offres.dateExpiration')
