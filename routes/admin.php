@@ -19,6 +19,18 @@ use App\Http\Controllers\OffreController as ControllersOffreController;
 
 
 Route::prefix('admin')->name('admin.')->group(function(){
+    // ── Pages ajoutées par la refonte (novembre 2026) ──
+    Route::middleware('auth:admin')->controller(\App\Http\Controllers\AdminToolsController::class)->group(function () {
+        Route::get('mot-de-passe', 'password')->name('password');
+        Route::post('mot-de-passe', 'savePassword')->middleware('throttle:10,1')->name('password.save');
+        Route::get('paiements', 'paiements')->middleware('admin.role:1')->name('paiement.list');
+        Route::post('clients/{id}/activation', 'toggleClient')->middleware('admin.role:1')->name('client.toggle');
+        Route::get('zones', 'zones')->middleware('admin.role:2')->name('zone.list');
+        Route::post('zones', 'saveZone')->middleware('admin.role:2')->name('zone.save');
+        Route::post('zones/{id}/activation', 'toggleZone')->middleware('admin.role:2')->name('zone.toggle');
+        Route::post('pack/save', 'savePack')->middleware('admin.role:1')->name('pack.save');
+    });
+
 
     //Route::get('/',[AdminController::class, 'dashBoard']   )->middleware('auth:admin');
 
@@ -47,7 +59,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
 
     //Les catégorie d'AC
-    Route::group(['prefix'=>'categories'], function(){
+    Route::group(['prefix'=>'categories', 'middleware'=>'admin.role:2'], function(){
 
         Route::get('list', [CategorieController::class , 'store'] )
         ->middleware('auth:admin')
@@ -73,7 +85,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les autorités contractantes
-    Route::group(['prefix'=>'authority'], function(){
+    Route::group(['prefix'=>'authority', 'middleware'=>'admin.role:2'], function(){
 
         Route::get('list', [AutoriteController::class , 'store'] )
             ->middleware('auth:admin')
@@ -117,7 +129,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
      //Liste des directions ou services
-    Route::group(['prefix'=>'services'], function(){
+    Route::group(['prefix'=>'services', 'middleware'=>'admin.role:2'], function(){
 
         Route::get('list', [DirectionController::class , 'store'] )
         ->middleware('auth:admin')
@@ -138,7 +150,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les utilisateurs
-    Route::group(['prefix'=>'clients'], function(){
+    Route::group(['prefix'=>'clients', 'middleware'=>'admin.role:1'], function(){
 
         Route::get('list', [UserController::class , 'store'] )
             ->middleware('auth:admin')
@@ -147,7 +159,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les administrateurs
-    Route::group(['prefix'=>'collabo'], function(){
+    Route::group(['prefix'=>'collabo', 'middleware'=>'admin.role:1'], function(){
 
         Route::get('list', [AdminController::class , 'store'] )
             ->middleware('auth:admin')
@@ -185,7 +197,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les types
-    Route::group(['prefix'=>'type'], function(){
+    Route::group(['prefix'=>'type', 'middleware'=>'admin.role:2'], function(){
 
         Route::get('list', [TypeController::class , 'store'] )
             ->middleware('auth:admin')
@@ -218,7 +230,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les abonnements
-    Route::group(['prefix'=>'pack'], function(){
+    Route::group(['prefix'=>'pack', 'middleware'=>'admin.role:1'], function(){
 
         Route::get('list',[PackController::class, 'storePack'] )
             ->middleware('auth:admin')
@@ -233,14 +245,14 @@ Route::prefix('admin')->name('admin.')->group(function(){
                 ->middleware('auth:admin')
                 ->name('pack.new');
 
-        Route::post('save/edit', [PackController::class , 'saveEdit'] )
+        Route::post('save/edit', [\App\Http\Controllers\AdminToolsController::class, 'savePack'])
                 ->middleware('auth:admin')
             ->name('pack.edit.save');
 
     });
 
     //Les offres
-    Route::group(['prefix'=>'offre'], function(){
+    Route::group(['prefix'=>'offre', 'middleware'=>'admin.role:2'], function(){
 
         Route::get('list', [OffreController::class , 'storeOffre'] )
             ->middleware('auth:admin')
@@ -276,7 +288,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les formations
-    Route::group(['prefix'=>'formations'],function(){
+    Route::group(['prefix'=>'formations', 'middleware'=>'admin.role:3'],function(){
 
         Route::get('list',[FormationController::class , 'store'])
         ->middleware('auth:admin')
@@ -314,7 +326,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
 });
 
-Route::prefix('admin/site-web')->name('adminSite.')->group(function(){
+// Rôle 3 (gestion du site) ou tous les droits.
+Route::prefix('admin/site-web')->name('adminSite.')->middleware(['auth:admin', 'admin.role:3'])->group(function(){
 
     Route::get('services/list',[PageserviceController::class, 'store'])
     ->middleware('auth:admin')

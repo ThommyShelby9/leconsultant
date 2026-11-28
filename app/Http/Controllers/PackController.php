@@ -15,15 +15,15 @@ class PackController extends Controller
 {
     //Les abonnements
     function storePack(){
-        $pack = DB::table('packs')->where('payant', True)->get();
+        $pack = DB::table('packs')->orderBy('prix')->get();
         return view('adminView.abonnement.list',['pack'=>$pack]);
     }
     function newPack(){
-        return view('adminView.abonnement.create');
+        return view('adminView.abonnement.form', ['pack' => null]);
     }
     function EditPack($id){
         $pack = Pack::find($id);
-        return view('adminView.abonnement.edit',['pack'=>$pack]);
+        return view('adminView.abonnement.form', ['pack' => $pack]);
     }
 
     function SaveEdit(Request $req){

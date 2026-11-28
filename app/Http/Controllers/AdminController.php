@@ -12,25 +12,24 @@ use App\Models\Administrateur;
 
 class AdminController extends Controller
 {
+    /** Tableau de bord : indicateurs réels (offres, abonnés, revenus, alertes) et derniers paiements. */
     function dashBoard(){
-        $client = DB::table('users')->count();
-        $offre = DB::table('offres')->count();
-        $formation = Db::table('formations')->count();
-        $colab = DB::table('administrateurs')->count();
-
-        $stat = DB::table('abonnements')
-            ->select( array('packs.titre', DB::raw('COUNT(*) as nombre ')) )
-            ->join('packs', 'abonnements.typePack', 'packs.id')
-            ->groupBy('typePack')->get();
-
-        $stat2 = DB::table('users')
-            ->select( array('typeActor',DB::raw('COUNT(*) as nombre ')) )
-            ->groupBy('typeActor')->get();
-
-        //return json_encode($stat) ;
-
-        return view('adminView.home',
-        ['client'=>$client , 'offre'=>$offre , 'formation'=>$formation, 'colab'=>$colab , 'stat1'=>json_encode($stat), 'stat2'=>json_encode($stat2) ]);
+        $today = now()->toDateString();
+        $abonnes = DB::table('abonnements')->where('dateFin', '>=', now())->where(fn ($q) => $q->where('stop', false)->orWhereNull('stop'))->distinct('idUser')->count('idUser');
+        return view('adminView.home', [
+            'kpis' => [
+                ['Appels d\'offres en cours', DB::table('offres')->where('dateExpiration', '>=', $today)->count()],
+                ['Abonnés actifs', $abonnes],
+                ['Clients inscrits', DB::table('users')->count()],
+                ['Revenus du mois', number_format((float) DB::table('payment_transactions')->where('status', 'COMPLETED')->where('completed_at', '>=', now()->startOfMonth())->sum('amount'), 0, ',', ' ') . ' F'],
+                ['Alertes envoyées (7 j)', DB::table('alerte_envois')->where('sent_at', '>=', now()->subDays(7))->count()],
+                ['Alertes actives', DB::table('alertes')->where('stop', false)->count()],
+            ],
+            'paiements' => DB::table('payment_transactions')->leftJoin('users', 'users.id', '=', 'payment_transactions.user_id')
+                ->orderByDesc('payment_transactions.created_at')->limit(8)
+                ->get(['payment_transactions.*', 'users.email', 'users.nom', 'users.prenoms', 'users.nomSociete']),
+            'aTraiter' => DB::table('offres')->where('isPub', 1)->whereNull('alerted_at')->count(),
+        ]);
     }
 
     function block($id){

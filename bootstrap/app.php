@@ -21,7 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'verAuth' => \App\Http\Middleware\verAuth::class,
             'subscription' => \App\Http\Middleware\CheckSubscription::class,
+            'admin.role' => \App\Http\Middleware\AdminAccess::class,
         ]);
+        // Comptes désactivés : sessions coupées à la requête suivante (clients et collaborateurs).
+        $middleware->appendToGroup('web', [\App\Http\Middleware\ClientActif::class, \App\Http\Middleware\AdminAccess::class]);
         $middleware->group('verAuthGroup', [\App\Http\Middleware\verAuth::class]);
         // Rappels serveur à serveur de PayPlus : sans jeton CSRF (le paiement est revérifié auprès de PayPlus).
         $middleware->validateCsrfTokens(except: ['payment/callback/*']);

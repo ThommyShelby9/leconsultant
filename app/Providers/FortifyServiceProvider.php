@@ -33,7 +33,7 @@ class FortifyServiceProvider extends ServiceProvider
             config()->set('fortify.home', 'admin/home');
         }else{
             config()->set('fortify.guard', 'web');
-            config()->set('fortify.home', 'home');
+            config()->set('fortify.home', '/mes-alertes');
         }
     }
 
@@ -77,7 +77,8 @@ class FortifyServiceProvider extends ServiceProvider
 
                 $user = Administrateur::where('email', $request->email)->first();
 
-                if ($user && Hash::check($request->password, $user->password)) {
+                // Collaborateur bloqué (isActif = 0) : connexion refusée.
+                if ($user && (int) $user->isActif === 1 && Hash::check($request->password, $user->password)) {
 
                     return $user;
                 }
@@ -85,7 +86,8 @@ class FortifyServiceProvider extends ServiceProvider
             }else{
 
                 $user = User::where('email', $request->email)->first();
-                if ($user && Hash::check($request->password, $user->password)) {
+                // Client désactivé par l'équipe (isActif = 0) : connexion refusée.
+                if ($user && (int) ($user->isActif ?? 1) !== 0 && Hash::check($request->password, $user->password)) {
                         return $user;
                 }
             }

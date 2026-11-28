@@ -42,6 +42,7 @@ class EnvoyerAlertes extends Command
 
         // Alertes actives des clients abonnés (abonnement non arrêté, date de fin non dépassée).
         $alertes = DB::table('alertes')->where('alertes.stop', false)
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('users')->whereColumn('users.id', 'alertes.idUser')->where('users.isActif', 1))
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('abonnements')->whereColumn('abonnements.idUser', 'alertes.idUser')
                 ->where('abonnements.dateFin', '>=', now())->where(fn ($w) => $w->where('abonnements.stop', false)->orWhereNull('abonnements.stop')))
             ->get();
