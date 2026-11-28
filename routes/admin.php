@@ -63,7 +63,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         ->middleware(array_filter([
             'guest:admin',
             $limiter ? 'throttle:'.$limiter : null,
-        ]))->name('login');
+        ]))->name('login.store');
 
     //Deconnexion de l'admin
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
