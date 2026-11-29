@@ -31,7 +31,7 @@ class Extracteur
     }
 
     /** Remet un intitulé en casse de phrase (les journaux l'impriment souvent en capitales) et sur une ligne. */
-    private static function propre(string $s): string
+    public static function propre(string $s): string
     {
         $s = trim(preg_replace('/\s+/u', ' ', $s), " .:;,-");
         if (mb_strtoupper($s) === $s) {
@@ -66,7 +66,9 @@ class Extracteur
         $d['reference'] = self::reference($t);
         $d['date_limite'] = self::dateApres($t, '(?:date\s+limite|au\s+plus\s+tard|avant\s+le|d[ée]p[oô]t\s+des\s+offres)');
         $d['date_ouverture'] = self::dateApres($t, 'ouverture\s+des\s+(?:plis|offres)');
-        if (preg_match('/(\d{1,2})\s*(?:h|heures?)\s*(\d{2})?/iu', $t, $m)) {
+        // Heure limite : celle qui suit la date limite (« au plus tard le 10/12/2026 à 10 h 00 »), pas la première heure du texte.
+        if (preg_match('/(?:date\s+limite|au\s+plus\s+tard|avant\s+le|d[ée]p[oô]t\s+des\s+offres)/iu', $t, $p, PREG_OFFSET_CAPTURE)
+            && preg_match('/\b([01]?\d|2[0-3])\s*(?:h|heures?|:)\s*([0-5]\d)?(?!\d)/iu', substr($t, $p[0][1], 220), $m)) {
             $d['heure_limite'] = sprintf('%02d:%02d', (int) $m[1], (int) ($m[2] ?? 0));
         }
         // Garantie de soumission : montant en chiffres (souvent entre parenthèses après les lettres, sur la ligne suivante) ou pourcentage.
