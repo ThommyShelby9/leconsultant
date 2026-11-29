@@ -55,6 +55,10 @@ class Collecteur
                     $stats['nouveaux']++;
                 }
             } catch (\Throwable $e) {
+                if (preg_match('/^HTTP (404|410) /', $e->getMessage())) {
+                    $this->marquer($empreinteUrl, $src, $c, 'Lien mort sur le site source'); // fichier retiré : plus retenté
+                    continue;
+                }
                 $stats['erreurs']++;
                 Log::warning('Collecte : avis non traité', ['source' => $src->nom, 'url' => $c['url'], 'erreur' => $e->getMessage()]);
             }
