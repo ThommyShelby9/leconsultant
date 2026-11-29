@@ -3,10 +3,17 @@
 @section('content')
 <section class="section" style="padding-top:40px">
     <div class="container" style="max-width:880px">
-        @include('flow.steps')
+        {{-- Abonné connecté : pas de parcours d'achat, l'alerte est enregistrée directement. --}}
+        @php($abonne = auth()->check() ? \App\Support\Tarifs::courant(auth()->id()) : null)
+        @if ($abonne)
+            <p style="margin:0 0 14px"><a href="{{ route('mes-alertes') }}">‹ Mes alertes</a></p>
+        @else
+            @include('flow.steps')
+        @endif
         <div class="card" style="padding:32px">
-            <h1 style="font-size:1.7rem">Que voulez-vous surveiller ?</h1>
-            <p class="muted">Choisissez vos critères. Laissez une rubrique vide pour tout recevoir. Vous pourrez créer d'autres alertes plus tard.</p>
+            <h1 style="font-size:1.7rem">{{ $abonne ? 'Nouvelle alerte' : 'Que voulez-vous surveiller ?' }}</h1>
+            <p class="muted">Choisissez vos critères. Laissez une rubrique vide pour tout recevoir.
+                {{ $abonne ? 'L\'alerte est active dès son enregistrement (formule ' . $abonne->titre . ').' : 'Vous pourrez créer d\'autres alertes plus tard.' }}</p>
             @if ($errors->any())<div class="notice notice-error" style="margin:14px 0">{{ $errors->first() }}</div>@endif
             <form class="form-grid" method="POST" action="{{ route('alerte.flow.save') }}" style="margin-top:18px">
                 @csrf
