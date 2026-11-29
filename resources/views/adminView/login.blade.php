@@ -8,7 +8,7 @@
 <body style="background:#0b1f5c;min-height:100vh;display:grid;place-items:center;padding:20px">
     @include('includes.flash')
     <div class="card" style="width:100%;max-width:420px;padding:32px">
-        <img src="{{ asset('assets/img/Logoconsultant%201.png') }}" alt="Le Consultant" style="height:40px;margin-bottom:18px">
+        <img src="{{ asset('assets/img/logo-leconsultant.png') }}" alt="Le Consultant" style="height:40px;margin-bottom:18px">
         <h1 style="font-size:1.4rem">Administration</h1>
         @if ($errors->any())<div class="notice notice-error" style="margin:12px 0">{{ $errors->first() }}</div>@endif
         <form class="form-grid" method="POST" action="{{ route('admin.login.store') }}" style="margin-top:14px">

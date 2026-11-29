@@ -16,7 +16,7 @@
     <header class="site-header">
         <div class="container">
             <a class="brand" href="{{ route('welcome') }}" aria-label="Le Consultant, accueil">
-                <img src="{{ asset('assets/img/Logoconsultant%201.png') }}" alt="Le Consultant">
+                <img src="{{ asset('assets/img/logo-leconsultant.png') }}" alt="Le Consultant">
             </a>
             <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Ouvrir le menu">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -46,7 +46,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <span class="footer-logo"><img src="{{ asset('assets/img/Logoconsultant%201.png') }}" alt="Le Consultant"></span>
+                    <span class="footer-logo"><img src="{{ asset('assets/img/logo-leconsultant-blanc.png') }}" alt="Le Consultant"></span>
                     <p style="margin-top:14px;max-width:360px">Les appels d'offres publics du Bénin, collectés chaque jour au Journal officiel, dans La Nation, auprès de l'ARMP et des PRMP, et envoyés par e-mail dès qu'ils correspondent à vos critères.</p>
                 </div>
                 <div>

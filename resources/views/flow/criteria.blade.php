@@ -28,17 +28,19 @@
                     <div class="hint">Séparez les mots par des virgules : vous recevez les offres dont le titre contient au moins l'un d'eux.</div>
                 </div>
 
-                @foreach ([['natures', 'Nature du marché', $natures, null], ['domaines', 'Domaines d\'activité', $domaines, 'title'], ['zones', 'Zones', $zones, 'nom']] as [$name, $label, $items, $col])
-                    @include('flow._chips')
-                @endforeach
+                @include('flow._chips', ['name' => 'natures', 'label' => 'Nature du marché', 'items' => $natures, 'col' => null])
+                @include('flow._select', ['name' => 'domaines', 'label' => 'Secteurs d\'activité', 'placeholder' => 'Rechercher un secteur (ex. : BTP, informatique, santé)', 'groups' => $listes['domaines']])
+                @include('flow._select', ['name' => 'zones', 'label' => 'Zones', 'placeholder' => 'Rechercher un département ou une commune', 'groups' => $listes['zones'],
+                    'aide' => 'Un département couvre toutes ses communes.'])
 
                 <details @if (array_filter(array_intersect_key($draft, array_flip(['procedures', 'marches', 'ac', 'portees', 'financements', 'sources', 'montant_min', 'mpme_seulement'])))) open @endif style="border:1px solid var(--border);border-radius:12px;padding:14px 16px">
                     <summary style="cursor:pointer;font-weight:700;color:var(--blue)">Critères avancés (procédure, autorité, financement, montant…)</summary>
                     <div class="form-grid" style="margin-top:16px">
-                        @foreach ([['procedures', 'Procédure de passation', $procedures, null], ['ac', 'Autorités contractantes', $autorites, 'name'],
-                                   ['portees', 'Portée', $portees, null], ['financements', 'Financement', $financements, null], ['sources', 'Sources', $sources, 'title']] as [$name, $label, $items, $col])
-                            @include('flow._chips')
-                        @endforeach
+                        @include('flow._select', ['name' => 'procedures', 'label' => 'Procédure de passation', 'placeholder' => 'Rechercher une procédure (ex. : demande de cotation)', 'groups' => $listes['procedures']])
+                        @include('flow._select', ['name' => 'ac', 'label' => 'Autorités contractantes', 'placeholder' => 'Rechercher par nom ou sigle (ex. : SONEB, Mairie de Parakou)', 'groups' => $listes['ac']])
+                        @include('flow._chips', ['name' => 'portees', 'label' => 'Portée', 'items' => $portees, 'col' => null])
+                        @include('flow._chips', ['name' => 'financements', 'label' => 'Financement', 'items' => $financements, 'col' => null])
+                        @include('flow._select', ['name' => 'sources', 'label' => 'Sources', 'placeholder' => 'Rechercher une source (ex. : portail national, SBEE)', 'groups' => $listes['sources']])
                         <div class="grid grid-2" style="gap:16px">
                             <div class="field"><label for="montant_min">Montant estimé minimum (F CFA)</label>
                                 <input class="input" id="montant_min" name="montant_min" type="number" min="0" step="1000000" value="{{ old('montant_min', $draft['montant_min'] ?? '') }}" placeholder="Ex. : 50000000">

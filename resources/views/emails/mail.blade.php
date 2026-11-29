@@ -31,7 +31,7 @@
 
     <div class="container mx-auto max-w-md mt-12 bg-white p-6 rounded-lg shadow-md">
         <!-- Logo -->
-        <img src="https://leconsultant.bj/assets/img/Logoconsultant%201.png" alt="Logo Consultant"
+        <img src="https://leconsultant.bj/assets/img/logo-leconsultant.png" alt="Logo Consultant"
             class="w-32 mx-auto mb-6">
 
         <!-- Titre -->

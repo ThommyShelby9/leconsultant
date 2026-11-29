@@ -89,7 +89,7 @@
 
     <div class="container">
         <div class="header">
-            <img src="https://leconsultant.bj/assets/img/Logoconsultant%201.png" alt="Logo Consultant">
+            <img src="https://leconsultant.bj/assets/img/logo-leconsultant.png" alt="Logo Consultant">
         </div>
 
         <h2>Bonjour {{ $user->nom }} {{ $user->prenoms }},</h2>

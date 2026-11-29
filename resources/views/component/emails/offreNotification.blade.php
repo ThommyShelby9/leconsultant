@@ -32,7 +32,7 @@
     <div class="container">
         <div class="row">
             <div class="col-4">
-                <img src="{{ asset('assets/img/Logoconsultant%201.png')}}" alt="" class="">
+                <img src="{{ asset('assets/img/logo-leconsultant.png')}}" alt="" class="">
             </div>
             <div class="col-4"></div>
             <div class="col-4"></div>

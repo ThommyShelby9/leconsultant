@@ -15,7 +15,7 @@
     @include('includes.flash')
     <div class="admin-shell">
         <aside class="admin-side" id="admin-side">
-            <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('assets/img/Logoconsultant%201.png') }}" alt="Le Consultant"></a>
+            <a class="logo" href="{{ route('admin.home') }}"><img src="{{ asset('assets/img/logo-leconsultant.png') }}" alt="Le Consultant"></a>
             @php($nav = [
                 [null, [['admin.home', 'Tableau de bord', []]]],
                 ['Contenus', [['admin.offre.list', 'Appels d\'offres', [2]], ['admin.collecte.index', 'Offres collectées', [2]], ['admin.collecte.journal', 'Lire un journal', [2]], ['admin.collecte.sources', 'Sources de collecte', [2]], ['admin.formation.list', 'Formations', [3]], ['adminSite.services.list', 'Services du site', [3]]]],

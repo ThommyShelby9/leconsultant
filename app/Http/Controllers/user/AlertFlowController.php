@@ -12,6 +12,7 @@ use App\Services\PaymentService;
 use App\Support\Subscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -28,6 +29,31 @@ class AlertFlowController extends Controller
     private const S_PACK = 'flow.pack';
 
     /** Étape 1 : critères de l'alerte. */
+    /** Listes longues du formulaire d'alerte, groupées pour les listes à choix multiples avec recherche. */
+    private function listes(): array
+    {
+        $localites = \App\Models\Localite::where('actif', true)->orderBy('ordre')->orderBy('nom')->get(['id', 'nom', 'type', 'parent_id']);
+        $zones = [];
+        foreach ($localites->where('type', 'departement') as $dep) {
+            $zones[$dep->nom] = [$dep->id => "{$dep->nom} (tout le département)"]
+                + $localites->where('parent_id', $dep->id)->sortBy('nom')->pluck('nom', 'id')->all();
+        }
+        $categories = DB::table('categories')->orderBy('ordre')->orderBy('title')->pluck('title', 'id');
+        $autorites = [];
+        foreach (Autorite::orderBy('name')->get(['id', 'name', 'abreviation', 'categ_id'])->groupBy('categ_id') as $cat => $liste) {
+            $autorites[$categories[$cat] ?? 'Autres'] = $liste->mapWithKeys(fn ($a) => [$a->id => $a->name
+                . ($a->abreviation && mb_strlen($a->abreviation) <= 12 && $a->abreviation !== $a->name ? " ({$a->abreviation})" : '')])->all();
+        }
+        uksort($autorites, fn ($x, $y) => array_search($x, $categories->values()->all()) <=> array_search($y, $categories->values()->all()));
+        return [
+            'domaines' => ['' => Type::where('useFor', 'activite')->orderBy('title')->pluck('title', 'id')->all()],
+            'zones' => $zones,
+            'procedures' => ['' => \App\Support\MarchesPublics::PROCEDURES],
+            'ac' => $autorites,
+            'sources' => ['' => Type::where('useFor', 'source')->orderBy('title')->pluck('title', 'id')->all()],
+        ];
+    }
+
     public function criteria()
     {
         return view('flow.criteria', [
@@ -35,6 +61,7 @@ class AlertFlowController extends Controller
             'marches' => Type::where('useFor', 'marche')->orderBy('title')->get(),
             'autorites' => Autorite::orderBy('name')->get(),
             'zones' => \App\Models\Localite::where('actif', true)->where('type', 'departement')->orderBy('ordre')->orderBy('nom')->get(),
+            'listes' => $this->listes(),
             'sources' => Type::where('useFor', 'source')->orderBy('id')->get(),
             'draft' => session(self::S_ALERT, []),
             'natures' => \App\Support\MarchesPublics::NATURES,
