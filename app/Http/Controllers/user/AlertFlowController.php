@@ -287,7 +287,8 @@ class AlertFlowController extends Controller
     {
         rescue(function () use ($user) {
             $url = URL::temporarySignedRoute('email_verified', now()->addDays(2), ['email' => $user->email]);
-            Mail::send('emails.mail', ['url' => $url, 'nom' => $user->nom ?: $user->nomSociete], function ($m) use ($user) {
+            $nom = $user->nomSociete ?: trim(($user->prenoms ?? '') . ' ' . ($user->nom ?? ''));
+            Mail::send('emails.mail', ['url' => $url, 'nom' => $nom, 'validite' => '48 heures'], function ($m) use ($user) {
                 $m->subject('Confirmez votre adresse e-mail — Le Consultant')->to($user->email);
             });
         }, null, true);

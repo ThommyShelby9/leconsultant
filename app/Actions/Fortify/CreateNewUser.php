@@ -135,24 +135,19 @@ class CreateNewUser implements CreatesNewUsers
 
 public function verify(Request $request, $email)
 {
-    // Récupérer l'utilisateur correspondant à l'email
     $user = User::where('email', $email)->first();
-
-    // Vérifier si l'utilisateur existe et si le lien est valide
     if (!$user || !$request->hasValidSignature()) {
-        abort(404);
+        return redirect()->route(auth()->check() ? 'mes-alertes' : 'login')
+            ->with('error', "Ce lien de confirmation n'est plus valable. Écrivez-nous à " . config('legal.editeur.email') . ' pour en recevoir un nouveau.');
     }
 
-    // Mettre à jour l'email_verified_at
-    $user->email_verified_at = now();
-    
-    // Sauvegarder les modifications
-    $user->save();
+    if (!$user->email_verified_at) {
+        $user->forceFill(['email_verified_at' => now()])->save();
+    }
 
-    // Rediriger vers la page de connexion avec un message de succès
-    return redirect()->route('login')->with('success', 'Votre compte a été activé avec succès. Vous pouvez maintenant vous connecter.');
+    $message = 'Merci, votre adresse e-mail est confirmée. Vos alertes vous seront envoyées à ' . $user->email . '.';
+    return auth()->check()
+        ? redirect()->route('mes-alertes')->with('success', $message)
+        : redirect()->route('login')->with('status', $message . ' Vous pouvez vous connecter.');
 }
-
-
-  
 }
