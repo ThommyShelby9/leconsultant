@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
  * OU à l'intérieur d'un critère) ; un critère vide ne filtre rien.
  *  - domaines : domaine d'activité de l'offre (domaine_activity) ;
  *  - marches  : un des types de marché de l'offre (offre_type) ;
- *  - ac       : autorité contractante ; localites : zone ; sources : source de publication ;
+ *  - ac       : autorité contractante ; sources : source de publication ;
+ *  - localites: zone (une offre sans zone publiée n'est pas écartée, comme pour le montant) ;
  *  - mots_cles: au moins un mot-clé (séparés par des virgules) présent dans le titre, sans tenir compte des accents ;
  *  - natures, procedures, portees, financements : catégories du code des marchés publics (MarchesPublics) ;
  *  - montant_min : montant estimé minimum (une offre sans montant publié n'est pas écartée) ; mpme_seulement.
@@ -30,11 +31,12 @@ class AlertMatcher
         if (($a = $ids($alerte->ac)) && !in_array((int) $offre->ac_id, $a, true)) {
             return false;
         }
-        // Zone : une alerte sur un département couvre aussi les offres situées dans ses communes.
+        // Zone : une alerte sur un département couvre aussi les offres situées dans ses communes ;
+        // une offre sans zone publiée (souvent nationale) n'est pas écartée.
         static $parents = null;
         $parents ??= \Illuminate\Support\Facades\DB::table('localites')->whereNotNull('parent_id')->pluck('parent_id', 'id')->map(fn ($v) => (int) $v)->all();
         $zone = (int) ($offre->localite_id ?? 0);
-        if (($l = $ids($alerte->localites ?? null)) && !in_array($zone, $l, true) && !in_array($parents[$zone] ?? -1, $l, true)) {
+        if ($zone > 0 && ($l = $ids($alerte->localites ?? null)) && !in_array($zone, $l, true) && !in_array($parents[$zone] ?? -1, $l, true)) {
             return false;
         }
         if (($s = $ids($alerte->sources ?? null)) && !in_array((int) ($offre->source_id ?? 0), $s, true)) {
