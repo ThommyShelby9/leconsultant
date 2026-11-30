@@ -45,6 +45,12 @@ Route::controller(\App\Http\Controllers\user\AlertFlowController::class)->group(
         Route::post('paiement', 'pay')->middleware('throttle:10,1')->name('flow.paiement.go');
     });
 });
+// Relances des inscrits sans abonnement : « M'abonner » (connexion puis choix de la formule) et désinscription en un clic.
+Route::get('m-abonner', fn () => redirect()->route('tarifs'))->middleware('auth:web')->name('relances.abonner');
+Route::get('relances/arreter/{user}', function (int $user) {
+    \Illuminate\Support\Facades\DB::table('users')->where('id', $user)->whereNull('relances_stop_at')->update(['relances_stop_at' => now()]);
+    return redirect()->route('welcome')->with('success', "C'est noté : vous ne recevrez plus ces rappels. Vos alertes restent enregistrées dans votre compte.");
+})->middleware(['signed', 'throttle:20,1'])->name('relances.stop');
 // Anciennes adresses d'inscription : vers le parcours.
 Route::redirect('register/physique', '/creer-une-alerte')->name('register.physique');
 Route::redirect('register/morale', '/creer-une-alerte')->name('register.morale');

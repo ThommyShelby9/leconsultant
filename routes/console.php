@@ -16,3 +16,7 @@ Schedule::command('collecte:lancer --publier')->dailyAt('18:00')->timezone('Afri
 Schedule::command('collecte:doublons')->hourly()->withoutOverlapping(30);
 // Référentiels : nouvelles autorités contractantes du portail national (chaque lundi).
 Schedule::command('referentiels:synchroniser')->weeklyOn(1, '05:30')->timezone('Africa/Porto-Novo')->withoutOverlapping(60);
+
+// Relances des inscrits sans abonnement (aperçu des offres qui correspondent à leur alerte) : chaque heure,
+// la commande n'envoie qu'entre 8 h et 20 h (Bénin), au plus 3 fois par personne (J, J+3, J+10).
+Schedule::command('relances:abonnement')->hourlyAt(15)->withoutOverlapping(30);
