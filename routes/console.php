@@ -7,6 +7,8 @@ Schedule::command('abonnement:expire')->dailyAt('01:00');
 
 // Alertes : nouvelles offres envoyées chaque minute (jamais pendant la publication : 2 minutes sans modification).
 Schedule::command('alertes:envoyer')->everyMinute()->withoutOverlapping(10);
+// Rattrapage : offres encore ouvertes pour une alerte nouvelle, réactivée ou un abonnement récent (01/12/2026).
+Schedule::command('alertes:rattrapage')->everyFiveMinutes()->withoutOverlapping(15);
 
 // Collecte automatique des avis (3 fois par jour, heure du Bénin) : propositions soumises à l'approbation de l'équipe.
 Schedule::command('collecte:lancer --publier')->dailyAt('06:00')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);

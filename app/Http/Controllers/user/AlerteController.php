@@ -28,6 +28,10 @@ class AlerteController extends Controller
             return back()->with('error', "Votre formule comprend {$max} alertes actives : mettez-en une autre en pause, ou passez à l'Illimité.");
         }
         $a->update(['stop' => !$a->stop]);
+        if (!$a->stop) {
+            // Réactivée : les offres encore ouvertes parues pendant la pause lui seront envoyées (alertes:rattrapage).
+            \Illuminate\Support\Facades\DB::table('alertes')->where('id', $a->id)->update(['rattrapage_at' => null]);
+        }
         return back()->with('success', $a->stop ? 'Alerte mise en pause.' : 'Alerte réactivée.');
     }
 
