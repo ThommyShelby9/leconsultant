@@ -9,7 +9,7 @@
                 @if ($p->url) · <a href="{{ $p->url }}" target="_blank" rel="noopener noreferrer">avis d'origine ↗</a>@endif</p>
             @if ($p->doublon_motif)
                 <div class="notice notice-error">⚠ {{ $p->doublon_motif }} —
-                    @if ($p->doublon_offre_id)<a href="{{ route('admin.offre.see', $p->doublon_offre_id) }}" target="_blank">voir l'offre en ligne</a>@else<a href="{{ route('admin.collecte.voir', $p->doublon_proposee_id) }}">voir l'autre proposition</a>@endif</div>
+                    @if ($p->doublon_offre_id)<a href="{{ route('admin.offre.see', $p->doublon_offre_id) }}" target="_blank">voir l'offre en ligne</a>@elseif ($p->doublon_proposee_id)<a href="{{ route('admin.collecte.voir', $p->doublon_proposee_id) }}">voir l'autre proposition</a>@else<span>élément d'origine introuvable</span>@endif</div>
             @endif
             <dl class="summary">
                 @if (!empty($d['modificatif']))<dt>Nature de l'avis</dt><dd>Addendum / rectificatif d'un avis déjà paru</dd>@endif

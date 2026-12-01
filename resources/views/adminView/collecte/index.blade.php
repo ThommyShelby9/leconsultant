@@ -19,7 +19,7 @@
                     <div class="muted small">{{ $d['autorite'] ?? '' }}{{ !empty($d['procedure']) ? ' · ' . (\App\Support\MarchesPublics::PROCEDURES[$d['procedure']] ?? $d['procedure']) : '' }}{{ !empty($d['reference']) ? ' · réf. ' . $d['reference'] : '' }}</div>
                     @if ($r->motif_rejet)<div class="small" style="color:var(--red-strong)">{{ $r->motif_rejet }}</div>@endif
                     @if ($r->doublon_motif)<div class="small" style="color:var(--red-strong)">⚠ {{ $r->doublon_motif }} —
-                        @if ($r->doublon_offre_id)<a href="{{ route('admin.offre.see', $r->doublon_offre_id) }}">offre en ligne</a>@else<a href="{{ route('admin.collecte.voir', $r->doublon_proposee_id) }}">autre proposition</a>@endif</div>@endif</td>
+                        @if ($r->doublon_offre_id)<a href="{{ route('admin.offre.see', $r->doublon_offre_id) }}">offre en ligne</a>@elseif ($r->doublon_proposee_id)<a href="{{ route('admin.collecte.voir', $r->doublon_proposee_id) }}">autre proposition</a>@else<span class="muted">élément d'origine introuvable</span>@endif</div>@endif</td>
                 <td class="small">{{ $r->source ?: '—' }}<div class="muted">{{ \Carbon\Carbon::parse($r->created_at)->translatedFormat('d M H:i') }}</div></td>
                 <td class="small">{{ !empty($d['date_limite']) ? \Carbon\Carbon::parse($d['date_limite'])->translatedFormat('d M Y') : '—' }}</td>
                 <td><span class="badge {{ $r->confiance >= 80 ? 'badge-green' : ($r->confiance >= 50 ? 'badge-amber' : 'badge-red') }}">{{ $r->methode === 'ia' ? 'IA' : 'Sans IA' }} · {{ $r->confiance }} %</span></td>
