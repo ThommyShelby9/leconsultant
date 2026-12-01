@@ -76,14 +76,18 @@ class EnvoyerAlertes extends Command
                 $this->line("{$user->email} : " . count($items) . ' offre(s)');
                 continue;
             }
+            $mail = new AlerteOffres($user, array_column($items, 'offre'));
+            $sujet = rescue(fn () => $mail->envelope()->subject, null, false);
             try {
-                Mail::mailer(config('mail.alertes_mailer', 'log'))->to($user->email)->send(new AlerteOffres($user, array_column($items, 'offre')));
+                Mail::mailer(config('mail.alertes_mailer', 'log'))->to($user->email)->send($mail);
+                \App\Support\MailJournal::log($user, 'alerte', $sujet, array_keys($items));
                 $now = now();
                 DB::table('alerte_envois')->insertOrIgnore(array_map(fn ($id, $it) => ['user_id' => $userId, 'offre_id' => $id, 'alerte_id' => $it['alerte'], 'sent_at' => $now],
                     array_keys($items), $items));
                 $envoyes++;
             } catch (\Throwable $e) {
                 Log::error('Alerte non envoyée', ['user' => $userId, 'erreur' => $e->getMessage()]);
+                \App\Support\MailJournal::log($user, 'alerte', $sujet, array_keys($items), $e);
             }
         }
 

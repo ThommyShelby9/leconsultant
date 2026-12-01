@@ -52,6 +52,10 @@
         @empty<tr><td colspan="5" class="empty">Aucune alerte créée.</td></tr>@endforelse</tbody>
     </table></div>
 
+    <h2 style="font-size:1.1rem;margin-top:24px">E-mails envoyés <span class="muted small" style="font-weight:400">({{ $mails->total() }})</span></h2>
+    @include('adminView.mails._table', ['rows' => $mails, 'titres' => $titres, 'client' => false])
+    {{ $mails->links('includes.pagination') }}
+
     <h2 style="font-size:1.1rem;margin-top:24px">Dernières offres reçues</h2>
     <div class="table-wrap"><table class="table">
         <thead><tr><th>Offre</th><th>Envoyée</th><th>Clôture</th></tr></thead>

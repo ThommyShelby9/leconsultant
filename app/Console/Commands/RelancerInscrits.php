@@ -68,14 +68,18 @@ class RelancerInscrits extends Command
                 $this->line("{$u->email} : relance n° {$numero}, {$trouvees->count()} offre(s) — " . implode(' | ', array_map(fn ($o) => mb_strimwidth($o->titre, 0, 60, '…'), $apercu)));
                 continue;
             }
+            $sujet = null;
             try {
                 $stop = URL::signedRoute('relances.stop', ['user' => $u->id]);
-                Mail::mailer(config('mail.alertes_mailer', 'log'))->to($u->email)
-                    ->send(new RelanceAbonnement($u, $apercu, $trouvees->count(), $numero, $prixMin ? (int) $prixMin : null, route('relances.abonner'), $stop));
+                $mail = new RelanceAbonnement($u, $apercu, $trouvees->count(), $numero, $prixMin ? (int) $prixMin : null, route('relances.abonner'), $stop);
+                $sujet = 'Relance n° ' . $numero . ' : ' . rescue(fn () => $mail->envelope()->subject, '', false);
+                Mail::mailer(config('mail.alertes_mailer', 'log'))->to($u->email)->send($mail);
+                \App\Support\MailJournal::log($u, 'relance', $sujet, array_map(fn ($o) => $o->id, $apercu));
                 DB::table('relances_abonnement')->insertOrIgnore(['user_id' => $u->id, 'numero' => $numero, 'nb_offres' => $trouvees->count(), 'sent_at' => now()]);
                 $envoyes++;
             } catch (\Throwable $e) {
                 Log::error('Relance abonnement non envoyée', ['user' => $u->id, 'erreur' => $e->getMessage()]);
+                \App\Support\MailJournal::log($u, 'relance', $sujet, array_map(fn ($o) => $o->id, $apercu), $e);
             }
         }
         if (!$this->option('dry')) {

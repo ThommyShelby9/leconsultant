@@ -47,6 +47,27 @@ class AdminToolsController extends Controller
         return view('adminView.paiements.index', ['rows' => $rows, 'totalMois' => $total]);
     }
 
+    // ── Historique des e-mails envoyés aux clients : alertes d'offres et relances (01/12/2026) ──
+    public function mails(Request $request)
+    {
+        $q = DB::table('mail_journal')->leftJoin('users', 'users.id', '=', 'mail_journal.user_id')
+            ->when($request->type, fn ($q, $v) => $q->where('mail_journal.type', $v))
+            ->when($request->statut, fn ($q, $v) => $q->where('mail_journal.statut', $v))
+            ->when($request->q, fn ($q, $v) => $q->where(fn ($w) => $w->where('mail_journal.email', 'like', "%{$v}%")->orWhere('mail_journal.sujet', 'like', "%{$v}%")
+                ->orWhere('users.nomSociete', 'like', "%{$v}%")->orWhere('users.nom', 'like', "%{$v}%")->orWhere('users.prenoms', 'like', "%{$v}%")));
+        $rows = (clone $q)->orderByDesc('mail_journal.sent_at')->orderByDesc('mail_journal.id')
+            ->select(['mail_journal.*', 'users.nom', 'users.prenoms', 'users.nomSociete', 'users.typeActor'])->paginate(30)->withQueryString();
+        $k = fn ($from) => DB::table('mail_journal')->where('sent_at', '>=', $from)->selectRaw("sum(statut = 'envoye') ok, sum(statut = 'echec') ko, sum(case when statut = 'envoye' then nb_offres else 0 end) offres")->first();
+        return view('adminView.mails.index', ['rows' => $rows, 'titres' => self::titres($rows), 'jour' => $k(now()->startOfDay()), 'semaine' => $k(now()->subDays(6)->startOfDay()), 'mois' => $k(now()->startOfMonth())]);
+    }
+
+    /** Titres des offres citées dans une page du journal des e-mails. */
+    private static function titres($rows): array
+    {
+        $ids = collect($rows->items())->flatMap(fn ($r) => json_decode((string) $r->offre_ids, true) ?: [])->unique()->values();
+        return $ids->isEmpty() ? [] : DB::table('offres')->whereIn('id', $ids)->pluck('titre', 'id')->all();
+    }
+
     // ── Fiche d'un client : identité, abonnements, paiements, alertes et offres reçues (01/12/2026) ──
     public function client($id, \App\Services\Alertes\AlertMatcher $matcher)
     {
@@ -71,10 +92,11 @@ class AdminToolsController extends Controller
             ->orderByDesc('alerte_envois.sent_at')->limit(30)
             ->get(['alerte_envois.sent_at', 'alerte_envois.alerte_id', 'offres.id as offre_id', 'offres.titre', 'offres.dateExpiration']);
         $relances = DB::table('relances_abonnement')->where('user_id', $id)->orderBy('numero')->get();
+        $mails = DB::table('mail_journal')->where('user_id', $id)->orderByDesc('sent_at')->orderByDesc('id')->paginate(15, ['*'], 'm');
 
         return view('adminView.clients.show', [
             'u' => $user, 'abonnements' => $abonnements, 'paiements' => $paiements, 'alertes' => $alertes, 'envoisParAlerte' => $envoisParAlerte,
-            'ouvertes' => $ouvertes, 'envois' => $envois, 'relances' => $relances,
+            'ouvertes' => $ouvertes, 'envois' => $envois, 'relances' => $relances, 'mails' => $mails, 'titres' => self::titres($mails),
             'courant' => \App\Support\Tarifs::courant((int) $id), 'fin' => \App\Support\Tarifs::finAbonnement((int) $id),
             'totalEnvois' => (int) DB::table('alerte_envois')->where('user_id', $id)->count(),
         ]);

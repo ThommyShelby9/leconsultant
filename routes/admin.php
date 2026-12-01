@@ -26,6 +26,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('paiements', 'paiements')->middleware('admin.role:1')->name('paiement.list');
         Route::post('clients/{id}/activation', 'toggleClient')->middleware('admin.role:1')->name('client.toggle');
         Route::get('clients/{id}', 'client')->whereNumber('id')->middleware('admin.role:1')->name('client.show');
+        Route::get('mails', 'mails')->middleware('admin.role:1')->name('mail.list');
         Route::get('zones', 'zones')->middleware('admin.role:2')->name('zone.list');
         Route::post('zones', 'saveZone')->middleware('admin.role:2')->name('zone.save');
         Route::post('zones/{id}/activation', 'toggleZone')->middleware('admin.role:2')->name('zone.toggle');
