@@ -64,7 +64,10 @@ class Extracteur
             'travaux' => 'travaux', 'fourniture' => 'fournitures', 'acquisition' => 'fournitures', 'prestation de services' => 'services', 'services' => 'services',
         ]);
         $d['reference'] = self::reference($t);
-        $d['date_limite'] = self::dateApres($t, '(?:date\s+limite|au\s+plus\s+tard|avant\s+le|d[ée]p[oô]t\s+des\s+offres)');
+        // « Date de cloture 03-12-2026 » (fiche des avis SONEB) : champ explicite, prioritaire sur le texte de l'avis (01/12/2026 :
+        // 15 avis SONEB restés « Date limite non lue », la date du DAO étant souvent manuscrite).
+        $d['date_limite'] = self::dateApres($t, 'date\s+de\s+cl[oô]ture')
+            ?? self::dateApres($t, '(?:date\s+limite|au\s+plus\s+tard|avant\s+le|d[ée]p[oô]t\s+des\s+offres)');
         $d['date_ouverture'] = self::dateApres($t, 'ouverture\s+des\s+(?:plis|offres)');
         // Heure limite : celle qui suit la date limite (« au plus tard le 10/12/2026 à 10 h 00 »), pas la première heure du texte.
         if (preg_match('/(?:date\s+limite|au\s+plus\s+tard|avant\s+le|d[ée]p[oô]t\s+des\s+offres)/iu', $t, $p, PREG_OFFSET_CAPTURE)
