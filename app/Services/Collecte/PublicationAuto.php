@@ -132,7 +132,8 @@ class PublicationAuto
             $motif = 'Autorité non reconnue';
             return null;
         }
-        $secteur = $this->secteur($p->titre, (string) $p->texte, $d['nature'] ?? null);
+        // Secteur choisi à la relecture (secteur_id dans les données), sinon déduit du vocabulaire de l'objet.
+        $secteur = !empty($d['secteur_id']) ? (int) $d['secteur_id'] : $this->secteur($p->titre, (string) $p->texte, $d['nature'] ?? null);
         if (!$secteur) {
             $motif = 'Secteur indéterminé';
             return null;
