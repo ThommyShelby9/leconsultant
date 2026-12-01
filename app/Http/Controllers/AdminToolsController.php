@@ -47,6 +47,39 @@ class AdminToolsController extends Controller
         return view('adminView.paiements.index', ['rows' => $rows, 'totalMois' => $total]);
     }
 
+    // ── Fiche d'un client : identité, abonnements, paiements, alertes et offres reçues (01/12/2026) ──
+    public function client($id, \App\Services\Alertes\AlertMatcher $matcher)
+    {
+        $user = DB::table('users')->where('id', $id)->first();
+        abort_unless($user, 404);
+        $abonnements = DB::table('abonnements')->leftJoin('packs', 'packs.id', '=', 'abonnements.typePack')->where('abonnements.idUser', $id)
+            ->orderByDesc('abonnements.dateDebut')->get(['abonnements.*', 'packs.titre as pack', 'packs.max_alertes']);
+        $paiements = DB::table('payment_transactions')->leftJoin('users', 'users.id', '=', 'payment_transactions.user_id')
+            ->where('payment_transactions.user_id', $id)->orderByDesc('payment_transactions.created_at')
+            ->select(['payment_transactions.*', 'users.email', 'users.nom', 'users.prenoms', 'users.nomSociete'])->paginate(10, ['*'], 'p');
+        $alertes = DB::table('alertes')->where('idUser', $id)->orderByDesc('id')->get();
+        $envoisParAlerte = DB::table('alerte_envois')->where('user_id', $id)->groupBy('alerte_id')
+            ->selectRaw('alerte_id, count(*) n, max(sent_at) dernier')->get()->keyBy('alerte_id');
+
+        // Offres ouvertes qui correspondent aujourd'hui à chaque alerte (même moteur que l'envoi).
+        $offres = DB::table('offres')->where('isPub', 1)->where('dateExpiration', '>=', now()->toDateString())->get();
+        $marches = DB::table('offre_type')->whereIn('offre_id', $offres->pluck('id'))->get(['offre_id', 'type_id'])
+            ->groupBy('offre_id')->map(fn ($g) => $g->pluck('type_id')->all());
+        $ouvertes = $alertes->mapWithKeys(fn ($a) => [$a->id => $offres->filter(fn ($o) => $matcher->matches($o, $marches[$o->id] ?? [], $a))->count()]);
+
+        $envois = DB::table('alerte_envois')->join('offres', 'offres.id', '=', 'alerte_envois.offre_id')->where('alerte_envois.user_id', $id)
+            ->orderByDesc('alerte_envois.sent_at')->limit(30)
+            ->get(['alerte_envois.sent_at', 'alerte_envois.alerte_id', 'offres.id as offre_id', 'offres.titre', 'offres.dateExpiration']);
+        $relances = DB::table('relances_abonnement')->where('user_id', $id)->orderBy('numero')->get();
+
+        return view('adminView.clients.show', [
+            'u' => $user, 'abonnements' => $abonnements, 'paiements' => $paiements, 'alertes' => $alertes, 'envoisParAlerte' => $envoisParAlerte,
+            'ouvertes' => $ouvertes, 'envois' => $envois, 'relances' => $relances,
+            'courant' => \App\Support\Tarifs::courant((int) $id), 'fin' => \App\Support\Tarifs::finAbonnement((int) $id),
+            'totalEnvois' => (int) DB::table('alerte_envois')->where('user_id', $id)->count(),
+        ]);
+    }
+
     // ── Clients : activation / désactivation (tous les droits) ──
     public function toggleClient($id)
     {
