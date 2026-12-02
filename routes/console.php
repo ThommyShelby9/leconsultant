@@ -23,8 +23,6 @@ Schedule::command('referentiels:synchroniser')->weeklyOn(1, '05:30')->timezone('
 // la commande n'envoie qu'entre 8 h et 20 h (Bénin), au plus 3 fois par personne (J, J+3, J+10).
 Schedule::command('relances:abonnement')->hourlyAt(15)->withoutOverlapping(30);
 
-// Prospection des entreprises des marchés publics (02/12/2026) : collecte la nuit, recherche des contacts le matin,
-// envois répartis de 8 h à 17 h (2 par heure au plus, 10 par jour au plus).
+// Prospection (02/12/2026) : la liste des entreprises des marchés publics est recueillie chaque nuit ; l'équipe saisit
+// les contacts et envoie les e-mails depuis l'administration.
 Schedule::command('prospection:collecter')->dailyAt('05:30')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);
-Schedule::command('prospection:enrichir')->dailyAt('07:00')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);
-Schedule::command('prospection:envoyer')->hourlyAt(40)->withoutOverlapping(30);

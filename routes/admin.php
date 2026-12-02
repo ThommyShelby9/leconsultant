@@ -38,10 +38,10 @@ Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['auth:admin', 'admin.role:1'])->prefix('prospection')->name('prospection.')->controller(\App\Http\Controllers\ProspectionController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('{id}', 'voir')->whereNumber('id')->name('voir');
-        Route::post('valider', 'valider')->name('valider');
-        Route::post('{id}/rejeter', 'rejeter')->whereNumber('id')->name('rejeter');
+        Route::post('/', 'creer')->middleware('throttle:30,1')->name('creer');
         Route::post('{id}/contact', 'contact')->whereNumber('id')->name('contact');
-        Route::post('{id}/rechercher', 'rechercher')->whereNumber('id')->middleware('throttle:6,1')->name('rechercher');
+        Route::post('{id}/envoyer', 'envoyer')->whereNumber('id')->middleware('throttle:20,1')->name('envoyer');
+        Route::post('{id}/rejeter', 'rejeter')->whereNumber('id')->name('rejeter');
     });
 
     Route::middleware(['auth:admin', 'admin.role:2'])->prefix('collecte')->name('collecte.')->controller(\App\Http\Controllers\CollecteController::class)->group(function () {

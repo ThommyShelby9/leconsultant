@@ -5,9 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Prospection des entreprises des marchés publics (02/12/2026) : les titulaires et attributaires publiés sur le portail
- * des marchés publics sont recueillis, leur contact professionnel est recherché sur le web, puis ils reçoivent un
- * e-mail de présentation (10 par jour au plus, une relance au plus, désinscription respectée pour toujours).
+ * Prospection des entreprises des marchés publics (02/12/2026) : liste des titulaires et attributaires publiés sur le
+ * portail des marchés publics, ou entreprises saisies par l'équipe ; l'équipe renseigne l'e-mail et le téléphone et
+ * envoie l'e-mail de présentation depuis l'administration (désinscription respectée pour toujours).
  */
 return new class extends Migration {
     public function up(): void
@@ -15,6 +15,7 @@ return new class extends Migration {
         Schema::create('prospects', function (Blueprint $t) {
             $t->id();
             $t->string('raison_sociale', 255);
+            $t->string('origine', 10)->default('portail');      // portail (liste recueillie) | equipe (saisie à la main)
             $t->string('cle', 191)->unique();                   // raison sociale normalisée (dédoublonnage)
             $t->string('nature', 30)->nullable();              // travaux | fournitures | services | prestations intellectuelles
             $t->unsignedInteger('nb_marches')->default(0);
@@ -22,13 +23,8 @@ return new class extends Migration {
             $t->string('derniere_autorite', 255)->nullable();
             $t->date('dernier_marche_le')->nullable();
             $t->string('email', 190)->nullable()->index();
-            $t->string('site_web', 255)->nullable();
             $t->string('telephone', 60)->nullable();
-            $t->string('contact_source', 500)->nullable();     // page où le contact a été trouvé
-            $t->string('confiance', 10)->nullable();           // haute | moyenne | basse
-            $t->string('enrichissement', 15)->default('a_faire'); // a_faire | trouve | introuvable | erreur
-            $t->timestamp('enrichi_le')->nullable();
-            $t->string('statut', 15)->default('nouveau');      // nouveau | a_valider | valide | envoye | inscrit | desinscrit | rejete
+            $t->string('statut', 15)->default('nouveau');      // nouveau (sans e-mail) | pret | envoye | inscrit | desinscrit | rejete
             $t->string('token', 40)->unique();
             $t->timestamp('premier_envoi_le')->nullable();
             $t->timestamp('relance_le')->nullable();
@@ -36,7 +32,7 @@ return new class extends Migration {
             $t->foreignId('user_id')->nullable();              // compte créé ensuite (conversion)
             $t->string('note', 500)->nullable();
             $t->timestamps();
-            $t->index(['statut', 'enrichissement']);
+            $t->index('statut');
         });
         Schema::create('prospect_marches', function (Blueprint $t) {
             $t->id();

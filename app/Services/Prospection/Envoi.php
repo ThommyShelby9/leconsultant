@@ -8,13 +8,12 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Envoi des e-mails de prospection : au plus « par_jour » par jour (relances comprises), une relance au plus
- * « relance_jours » après le premier e-mail s'il n'y a eu ni clic ni inscription, jamais à une adresse désinscrite
- * ni à un client existant.
+ * Envoi de l'e-mail de présentation à une entreprise, déclenché par l'équipe depuis l'administration. Jamais à une
+ * adresse désinscrite ni à un client existant ; plafond quotidien (réputation du domaine d'envoi).
  */
 class Envoi
 {
-    /** Prospects devenus clients (même adresse e-mail qu'un compte). */
+    /** Entreprises devenues clientes (même adresse e-mail qu'un compte). */
     public function conversions(): int
     {
         $n = 0;
@@ -30,52 +29,39 @@ class Envoi
         return DB::table('prospect_envois')->where('statut', 'envoye')->where('sent_at', '>=', now('Africa/Porto-Novo')->startOfDay()->utc())->count();
     }
 
-    /** @return array{envoyes:int, echecs:int, details:string[]} */
-    public function lancer(int $max, bool $dry = false): array
+    /** Envoie l'e-mail (présentation, ou rappel s'il a déjà été envoyé). @return array{0:bool,1:string} */
+    public function envoyer(object $p): array
     {
-        $st = ['envoyes' => 0, 'echecs' => 0, 'details' => []];
-        $max = min($max, max(0, (int) config('prospection.par_jour') - $this->envoyesAujourdhui()));
-        if ($max <= 0) {
-            return $st;
+        if (!$p->email) {
+            return [false, "Renseignez d'abord l'e-mail de l'entreprise."];
         }
-        $exclus = fn ($q) => $q->whereNotNull('prospects.email')
-            ->whereNotExists(fn ($e) => $e->selectRaw('1')->from('prospects_desinscrits')->whereColumn('prospects_desinscrits.email', 'prospects.email'))
-            ->whereNotExists(fn ($e) => $e->selectRaw('1')->from('users')->whereColumn('users.email', 'prospects.email'));
-        $relances = $exclus(DB::table('prospects'))->where('statut', 'envoye')->whereNull('relance_le')->whereNull('clic_le')
-            ->where('premier_envoi_le', '<=', now()->subDays((int) config('prospection.relance_jours')))->orderBy('premier_envoi_le')->limit($max)->get();
-        $nouveaux = $exclus(DB::table('prospects'))->where('statut', 'valide')->orderByDesc('dernier_marche_le')->limit(max(0, $max - $relances->count()))->get();
-
+        if (DB::table('prospects_desinscrits')->where('email', $p->email)->exists() || $p->statut === 'desinscrit') {
+            return [false, "Cette adresse s'est désinscrite : elle ne peut plus recevoir de message."];
+        }
+        if (DB::table('users')->where('email', $p->email)->exists()) {
+            $this->conversions();
+            return [false, 'Cette adresse est déjà celle d\'un client du Consultant.'];
+        }
+        $max = (int) config('prospection.par_jour');
+        if ($this->envoyesAujourdhui() >= $max) {
+            return [false, "Limite de {$max} e-mails de prospection par jour atteinte : réessayez demain."];
+        }
+        $relance = (bool) $p->premier_envoi_le;
         $offres = DB::table('offres')->join('autorites', 'autorites.id', '=', 'offres.ac_id')->where('offres.isPub', 1)
             ->where('offres.dateExpiration', '>=', now()->toDateString())->orderBy('offres.dateExpiration')->get(['offres.titre', 'offres.dateExpiration', 'autorites.name as autName']);
-        $apercu = $offres->take(3)->values()->all();
-
-        foreach ([[$relances, true], [$nouveaux, false]] as [$liste, $relance]) {
-            foreach ($liste as $p) {
-                $mail = new ProspectionMail($p, $apercu, $offres->count(), $relance, route('prospection.clic', $p->token), route('prospection.stop', $p->token));
-                $sujet = rescue(fn () => $mail->envelope()->subject, null, false);
-                if ($dry) {
-                    $st['details'][] = ($relance ? 'relance' : 'premier') . " → {$p->email} ({$p->raison_sociale}) : {$sujet}";
-                    continue;
-                }
-                try {
-                    Mail::mailer(config('mail.alertes_mailer', 'log'))->to($p->email)->send($mail);
-                    DB::table('prospect_envois')->insert(['prospect_id' => $p->id, 'type' => $relance ? 'relance' : 'premier', 'email' => $p->email,
-                        'sujet' => $sujet, 'statut' => 'envoye', 'sent_at' => now()]);
-                    DB::table('prospects')->where('id', $p->id)->update($relance ? ['relance_le' => now(), 'updated_at' => now()]
-                        : ['statut' => 'envoye', 'premier_envoi_le' => now(), 'updated_at' => now()]);
-                    $st['envoyes']++;
-                } catch (\Throwable $e) {
-                    Log::warning('Prospection : e-mail non envoyé', ['prospect' => $p->id, 'erreur' => $e->getMessage()]);
-                    DB::table('prospect_envois')->insert(['prospect_id' => $p->id, 'type' => $relance ? 'relance' : 'premier', 'email' => $p->email,
-                        'sujet' => $sujet, 'statut' => 'echec', 'erreur' => mb_substr($e->getMessage(), 0, 500), 'sent_at' => now()]);
-                    $st['echecs']++;
-                    // Deux échecs : l'adresse est écartée (plus de nouvel essai).
-                    if (DB::table('prospect_envois')->where('prospect_id', $p->id)->where('statut', 'echec')->count() >= 2) {
-                        DB::table('prospects')->where('id', $p->id)->update(['statut' => 'rejete', 'note' => 'Adresse écartée : deux envois en échec.', 'updated_at' => now()]);
-                    }
-                }
-            }
+        $mail = new ProspectionMail($p, $offres->take(3)->values()->all(), $offres->count(), $relance, route('prospection.clic', $p->token), route('prospection.stop', $p->token));
+        $sujet = rescue(fn () => $mail->envelope()->subject, null, false);
+        try {
+            Mail::mailer(config('mail.alertes_mailer', 'log'))->to($p->email)->send($mail);
+        } catch (\Throwable $e) {
+            Log::warning('Prospection : e-mail non envoyé', ['prospect' => $p->id, 'erreur' => $e->getMessage()]);
+            DB::table('prospect_envois')->insert(['prospect_id' => $p->id, 'type' => $relance ? 'relance' : 'premier', 'email' => $p->email,
+                'sujet' => $sujet, 'statut' => 'echec', 'erreur' => mb_substr($e->getMessage(), 0, 500), 'sent_at' => now()]);
+            return [false, "L'e-mail n'a pas pu partir : " . mb_substr($e->getMessage(), 0, 200)];
         }
-        return $st;
+        DB::table('prospect_envois')->insert(['prospect_id' => $p->id, 'type' => $relance ? 'relance' : 'premier', 'email' => $p->email,
+            'sujet' => $sujet, 'statut' => 'envoye', 'sent_at' => now()]);
+        DB::table('prospects')->where('id', $p->id)->update(($relance ? ['relance_le' => now()] : ['premier_envoi_le' => now()]) + ['statut' => 'envoye', 'updated_at' => now()]);
+        return [true, ($relance ? 'Rappel' : 'E-mail de présentation') . " envoyé à {$p->email}."];
     }
 }

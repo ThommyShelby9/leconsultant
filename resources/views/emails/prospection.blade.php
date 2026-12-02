@@ -20,8 +20,10 @@
                 @if ($p->dernier_objet)
                     {{ $p->raison_sociale }} figure parmi les entreprises retenues pour un marché public{{ $p->derniere_autorite ? ' de ' . $p->derniere_autorite : '' }} :
                     <em>« {{ \Illuminate\Support\Str::limit($p->dernier_objet, 160) }} »</em>. Félicitations.
-                @else
+                @elseif ($p->origine === 'portail')
                     {{ $p->raison_sociale }} figure parmi les titulaires de marchés publics au Bénin.
+                @else
+                    Nous nous permettons de vous présenter Le Consultant, le service de veille des marchés publics au Bénin.
                 @endif
             </p>
             <p style="margin:0 0 6px;font-size:15px;line-height:1.6">
@@ -57,8 +59,7 @@
         Une question ? Répondez simplement à cet e-mail.<br>L'équipe Le Consultant
     </td></tr>
     <tr><td style="background:#fafaf8;padding:16px 28px;font-size:12px;color:#6b7280;line-height:1.6">
-        Vous recevez ce message car {{ $p->raison_sociale }} figure parmi les entreprises titulaires de marchés publics publiées sur le portail des marchés publics du Bénin.
-        {{ $relance ? '' : "Nous ne vous écrirons qu'une seule autre fois au plus." }}
+        @if ($p->origine === 'portail')Vous recevez ce message car {{ $p->raison_sociale }} figure parmi les entreprises titulaires de marchés publics publiées sur le portail des marchés publics du Bénin.@else Vous recevez ce message car {{ $p->raison_sociale }} intervient dans les marchés publics au Bénin.@endif
         <a href="{{ $urlStop }}" style="color:#0136ba">Ne plus recevoir nos messages</a>.<br>
         {{ config('legal.editeur.nom') }}, {{ config('legal.editeur.adresse') }} — <a href="https://{{ $site }}" style="color:#0136ba">{{ $site }}</a>
     </td></tr>
