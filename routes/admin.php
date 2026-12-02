@@ -34,6 +34,16 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('pack/durees', 'saveDurees')->middleware('admin.role:1')->name('pack.durees');
     });
     // Collecte automatique : file d'approbation et sources (rédacteur).
+    // Prospection des entreprises des marchés publics (02/12/2026)
+    Route::middleware(['auth:admin', 'admin.role:1'])->prefix('prospection')->name('prospection.')->controller(\App\Http\Controllers\ProspectionController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{id}', 'voir')->whereNumber('id')->name('voir');
+        Route::post('valider', 'valider')->name('valider');
+        Route::post('{id}/rejeter', 'rejeter')->whereNumber('id')->name('rejeter');
+        Route::post('{id}/contact', 'contact')->whereNumber('id')->name('contact');
+        Route::post('{id}/rechercher', 'rechercher')->whereNumber('id')->middleware('throttle:6,1')->name('rechercher');
+    });
+
     Route::middleware(['auth:admin', 'admin.role:2'])->prefix('collecte')->name('collecte.')->controller(\App\Http\Controllers\CollecteController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('sources', 'sources')->name('sources');

@@ -51,6 +51,23 @@ Route::get('relances/arreter/{user}', function (int $user) {
     \Illuminate\Support\Facades\DB::table('users')->where('id', $user)->whereNull('relances_stop_at')->update(['relances_stop_at' => now()]);
     return redirect()->route('welcome')->with('success', "C'est noté : vous ne recevrez plus ces rappels. Vos alertes restent enregistrées dans votre compte.");
 })->middleware(['signed', 'throttle:20,1'])->name('relances.stop');
+// Prospection des entreprises des marchés publics (02/12/2026) : clic sur « Créer mon alerte » (suivi), désinscription
+// définitive en un clic (lien et en-tête List-Unsubscribe).
+Route::get('p/{token}', function (string $token) {
+    \Illuminate\Support\Facades\DB::table('prospects')->where('token', $token)->whereNull('clic_le')->update(['clic_le' => now()]);
+    return redirect()->to(route('alerte') . '?utm_source=prospection&utm_medium=email&utm_campaign=marches-publics');
+})->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1')->name('prospection.clic');
+Route::match(['get', 'post'], 'prospection/stop/{token}', function (string $token) {
+    $p = \Illuminate\Support\Facades\DB::table('prospects')->where('token', $token)->first(['id', 'email']);
+    if ($p) {
+        if ($p->email) {
+            \Illuminate\Support\Facades\DB::table('prospects_desinscrits')->insertOrIgnore(['email' => $p->email, 'created_at' => now()]);
+        }
+        \Illuminate\Support\Facades\DB::table('prospects')->where('id', $p->id)->update(['statut' => 'desinscrit', 'updated_at' => now()]);
+    }
+    return request()->isMethod('post') ? response()->noContent()
+        : redirect()->route('welcome')->with('success', "C'est noté : vous ne recevrez plus aucun message de prospection du Consultant.");
+})->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:20,1')->name('prospection.stop');
 // Anciennes adresses d'inscription : vers le parcours.
 Route::redirect('register/physique', '/creer-une-alerte')->name('register.physique');
 Route::redirect('register/morale', '/creer-une-alerte')->name('register.morale');
