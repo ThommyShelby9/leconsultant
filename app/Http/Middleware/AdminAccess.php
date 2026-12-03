@@ -2,35 +2,42 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\AdminPermissions;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Administration (refonte, novembre 2026) : coupe la session d'un collaborateur bloqué et applique les rôles.
- * Rôles : 1 = tous les droits, 2 = rédacteur (offres et référentiels), 3 = gestion du site (services, formations).
- * Usage : ->middleware('admin.role:1,2') ; sans paramètre, seul le blocage est contrôlé.
+ * Administration : coupe la session d'un collaborateur bloqué, puis vérifie que son rôle donne la permission requise
+ * par la page (App\Support\AdminPermissions::ROUTES, liste centrale). Une page absente de la liste est réservée au super
+ * administrateur. Appliqué à toutes les routes de l'administration.
  */
 class AdminAccess
 {
-    public const ROLES = [1 => 'Tous les droits', 2 => 'Rédacteur', 3 => 'Gestion du site'];
-
-    public function handle(Request $request, Closure $next, ...$roles)
+    public function handle(Request $request, Closure $next)
     {
         $admin = Auth::guard('admin')->user();
-        if ($admin && (int) $admin->isActif !== 1) {
+        if (!$admin) {
+            return $next($request);
+        }
+        if ((int) $admin->isActif !== 1) {
             Auth::guard('admin')->logout();
             $request->session()->invalidate();
             return redirect()->route('admin.login')->with('error', 'Votre accès à l\'administration a été suspendu.');
         }
-        if ($admin && $roles && (int) $admin->role !== 1 && !in_array((string) $admin->role, $roles, true)) {
-            abort(403, 'Cette page est réservée à un autre rôle.');
+        $perm = AdminPermissions::pourRoute($request->route()?->getName());
+        if ($perm === false && !$admin->is_super) {
+            abort(403, 'Cette page est réservée au super administrateur.');
+        }
+        if (is_string($perm) && !$admin->peut($perm)) {
+            abort(403, 'Votre rôle ne donne pas accès à cette page (' . (AdminPermissions::LISTE[$perm][1] ?? $perm) . ').');
         }
         return $next($request);
     }
 
-    public static function can(?object $admin, array $roles): bool
+    /** Pour les vues : le collaborateur a-t-il l'une de ces permissions ? */
+    public static function can(?object $admin, array $perms): bool
     {
-        return $admin && ((int) $admin->role === 1 || in_array((int) $admin->role, $roles, true));
+        return $admin && ($admin->is_super || ($perms && $admin->peut(...$perms)));
     }
 }

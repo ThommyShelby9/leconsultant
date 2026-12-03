@@ -18,24 +18,31 @@ use App\Http\Controllers\PageserviceController;
 use App\Http\Controllers\OffreController as ControllersOffreController;
 
 
-Route::prefix('admin')->name('admin.')->group(function(){
+// Toutes les pages : contrôle des permissions par la liste centrale App\Support\AdminPermissions (03/12/2026).
+Route::prefix('admin')->name('admin.')->middleware('admin.role')->group(function(){
     // ── Pages ajoutées par la refonte (novembre 2026) ──
     Route::middleware('auth:admin')->controller(\App\Http\Controllers\AdminToolsController::class)->group(function () {
         Route::get('mot-de-passe', 'password')->name('password');
         Route::post('mot-de-passe', 'savePassword')->middleware('throttle:10,1')->name('password.save');
-        Route::get('paiements', 'paiements')->middleware('admin.role:1')->name('paiement.list');
-        Route::post('clients/{id}/activation', 'toggleClient')->middleware('admin.role:1')->name('client.toggle');
-        Route::get('clients/{id}', 'client')->whereNumber('id')->middleware('admin.role:1')->name('client.show');
-        Route::get('mails', 'mails')->middleware('admin.role:1')->name('mail.list');
-        Route::get('zones', 'zones')->middleware('admin.role:2')->name('zone.list');
-        Route::post('zones', 'saveZone')->middleware('admin.role:2')->name('zone.save');
-        Route::post('zones/{id}/activation', 'toggleZone')->middleware('admin.role:2')->name('zone.toggle');
-        Route::post('pack/save', 'savePack')->middleware('admin.role:1')->name('pack.save');
-        Route::post('pack/durees', 'saveDurees')->middleware('admin.role:1')->name('pack.durees');
+        Route::get('paiements', 'paiements')->name('paiement.list');
+        Route::post('clients/{id}/activation', 'toggleClient')->name('client.toggle');
+        Route::get('clients/{id}', 'client')->whereNumber('id')->name('client.show');
+        Route::get('mails', 'mails')->name('mail.list');
+        Route::get('zones', 'zones')->name('zone.list');
+        Route::post('zones', 'saveZone')->name('zone.save');
+        Route::post('zones/{id}/activation', 'toggleZone')->name('zone.toggle');
+        Route::post('pack/save', 'savePack')->name('pack.save');
+        Route::post('pack/durees', 'saveDurees')->name('pack.durees');
+        // Rôles et permissions : super administrateur uniquement (absent de la liste des permissions).
+        Route::get('roles', [\App\Http\Controllers\RolesController::class, 'index'])->name('roles.index');
+        Route::get('roles/nouveau', [\App\Http\Controllers\RolesController::class, 'editer'])->name('roles.nouveau');
+        Route::get('roles/{id}', [\App\Http\Controllers\RolesController::class, 'editer'])->whereNumber('id')->name('roles.editer');
+        Route::post('roles', [\App\Http\Controllers\RolesController::class, 'enregistrer'])->name('roles.enregistrer');
+        Route::post('roles/{id}/supprimer', [\App\Http\Controllers\RolesController::class, 'supprimer'])->whereNumber('id')->name('roles.supprimer');
     });
     // Collecte automatique : file d'approbation et sources (rédacteur).
     // Prospection des entreprises des marchés publics (02/12/2026)
-    Route::middleware(['auth:admin', 'admin.role:1'])->prefix('prospection')->name('prospection.')->controller(\App\Http\Controllers\ProspectionController::class)->group(function () {
+    Route::middleware(['auth:admin', 'admin.role'])->prefix('prospection')->name('prospection.')->controller(\App\Http\Controllers\ProspectionController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('{id}', 'voir')->whereNumber('id')->name('voir');
         Route::post('/', 'creer')->middleware('throttle:30,1')->name('creer');
@@ -47,7 +54,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('{id}/rejeter', 'rejeter')->whereNumber('id')->name('rejeter');
     });
 
-    Route::middleware(['auth:admin', 'admin.role:2'])->prefix('collecte')->name('collecte.')->controller(\App\Http\Controllers\CollecteController::class)->group(function () {
+    Route::middleware(['auth:admin', 'admin.role'])->prefix('collecte')->name('collecte.')->controller(\App\Http\Controllers\CollecteController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('sources', 'sources')->name('sources');
         Route::post('sources', 'saveSource')->name('sources.save');
@@ -88,7 +95,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
 
     //Les catégorie d'AC
-    Route::group(['prefix'=>'categories', 'middleware'=>'admin.role:2'], function(){
+    Route::group(['prefix'=>'categories', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [CategorieController::class , 'store'] )
         ->middleware('auth:admin')
@@ -114,7 +121,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les autorités contractantes
-    Route::group(['prefix'=>'authority', 'middleware'=>'admin.role:2'], function(){
+    Route::group(['prefix'=>'authority', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [AutoriteController::class , 'store'] )
             ->middleware('auth:admin')
@@ -158,7 +165,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
      //Liste des directions ou services
-    Route::group(['prefix'=>'services', 'middleware'=>'admin.role:2'], function(){
+    Route::group(['prefix'=>'services', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [DirectionController::class , 'store'] )
         ->middleware('auth:admin')
@@ -179,7 +186,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les utilisateurs
-    Route::group(['prefix'=>'clients', 'middleware'=>'admin.role:1'], function(){
+    Route::group(['prefix'=>'clients', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [UserController::class , 'store'] )
             ->middleware('auth:admin')
@@ -188,7 +195,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les administrateurs
-    Route::group(['prefix'=>'collabo', 'middleware'=>'admin.role:1'], function(){
+    Route::group(['prefix'=>'collabo', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [AdminController::class , 'store'] )
             ->middleware('auth:admin')
@@ -226,7 +233,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les types
-    Route::group(['prefix'=>'type', 'middleware'=>'admin.role:2'], function(){
+    Route::group(['prefix'=>'type', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [TypeController::class , 'store'] )
             ->middleware('auth:admin')
@@ -259,7 +266,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les abonnements
-    Route::group(['prefix'=>'pack', 'middleware'=>'admin.role:1'], function(){
+    Route::group(['prefix'=>'pack', 'middleware'=>'admin.role'], function(){
 
         Route::get('list',[PackController::class, 'storePack'] )
             ->middleware('auth:admin')
@@ -281,7 +288,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les offres
-    Route::group(['prefix'=>'offre', 'middleware'=>'admin.role:2'], function(){
+    Route::group(['prefix'=>'offre', 'middleware'=>'admin.role'], function(){
 
         Route::get('list', [OffreController::class , 'storeOffre'] )
             ->middleware('auth:admin')
@@ -318,7 +325,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     //Les formations
-    Route::group(['prefix'=>'formations', 'middleware'=>'admin.role:3'],function(){
+    Route::group(['prefix'=>'formations', 'middleware'=>'admin.role'],function(){
 
         Route::get('list',[FormationController::class , 'store'])
         ->middleware('auth:admin')
@@ -357,7 +364,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
 });
 
 // Rôle 3 (gestion du site) ou tous les droits.
-Route::prefix('admin/site-web')->name('adminSite.')->middleware(['auth:admin', 'admin.role:3'])->group(function(){
+Route::prefix('admin/site-web')->name('adminSite.')->middleware(['auth:admin', 'admin.role'])->group(function(){
 
     Route::get('services/list',[PageserviceController::class, 'store'])
     ->middleware('auth:admin')
