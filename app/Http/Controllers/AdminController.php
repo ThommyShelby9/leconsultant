@@ -22,7 +22,8 @@ class AdminController extends Controller
             'kpis' => array_values(array_filter([
                 ['Appels d\'offres en cours', DB::table('offres')->where('dateExpiration', '>=', $today)->count()],
                 $moi->peut('clients.voir') ? ['Abonnés actifs', $abonnes] : null,
-                $moi->peut('clients.voir') ? ['Clients inscrits', DB::table('users')->count()] : null,
+                // « Comptes » et non « clients » : la plupart n'ont pas (encore) payé (03/12/2026).
+                $moi->peut('clients.voir') ? ['Comptes inscrits · ' . $abonnes . ' abonné' . ($abonnes > 1 ? 's' : ''), DB::table('users')->count()] : null,
                 $moi->peut('paiements.voir') ? ['Revenus du mois', number_format((float) DB::table('payment_transactions')->where('status', 'COMPLETED')->where('completed_at', '>=', now()->startOfMonth())->sum('amount'), 0, ',', ' ') . ' F'] : null,
                 ['Alertes envoyées (7 j)', DB::table('alerte_envois')->where('sent_at', '>=', now()->subDays(7))->count()],
                 ['Alertes actives', DB::table('alertes')->where('stop', false)->count()],
