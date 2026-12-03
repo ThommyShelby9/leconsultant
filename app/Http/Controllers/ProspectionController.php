@@ -33,7 +33,14 @@ class ProspectionController extends Controller
             'inscrits' => (int) ($compte['inscrit'] ?? 0),
         ];
         $nbDoublons = count(app(\App\Services\Prospection\Doublons::class)->possibles());
-        return view('adminView.prospection.index', compact('rows', 'statut', 'compte', 'kpi', 'nbDoublons'));
+        // Résultats des e-mails (suivi Brevo, 03/12/2026) : par e-mail envoyé.
+        $e = DB::table('prospect_envois as e')->join('prospects as p', 'p.id', '=', 'e.prospect_id')->where('e.statut', 'envoye');
+        $resultats = (clone $e)->selectRaw("count(*) envoyes, count(e.delivre_le) remis, count(e.ouvert_le) ouverts,
+            sum(case when e.clic_le is not null or (p.clic_le is not null and p.clic_le >= e.sent_at) then 1 else 0 end) cliques,
+            count(e.rejet) rejetes, count(e.spam_le) spams, count(distinct case when p.statut = 'inscrit' then p.id end) clients,
+            count(distinct case when p.statut = 'desinscrit' then p.id end) desinscrits, max(e.suivi_le) suivi_le")->first();
+        $envois = (clone $e)->orderByDesc('e.sent_at')->limit(30)->get(['e.*', 'p.raison_sociale', 'p.statut as pstatut', 'p.clic_le as pclic']);
+        return view('adminView.prospection.index', compact('rows', 'statut', 'compte', 'kpi', 'nbDoublons', 'resultats', 'envois'));
     }
 
     public function voir(int $id)
@@ -121,5 +128,12 @@ class ProspectionController extends Controller
         $d = $request->validate(['a' => 'required|integer', 'b' => 'required|integer']);
         DB::table('prospects_distincts')->insertOrIgnore(['a_id' => min($d['a'], $d['b']), 'b_id' => max($d['a'], $d['b']), 'created_at' => now()]);
         return back()->with('msg-success', 'Noté : ce sont deux entreprises différentes.');
+    }
+
+    /** Actualiser tout de suite le suivi Brevo des e-mails. */
+    public function suivi(\App\Services\Prospection\Suivi $suivi)
+    {
+        $st = $suivi->actualiser();
+        return back()->with($st['erreurs'] ? 'msg-error' : 'msg-success', "Suivi actualisé : {$st['suivis']} e-mail(s)" . ($st['erreurs'] ? ", {$st['erreurs']} erreur(s) Brevo." : '.'));
     }
 }

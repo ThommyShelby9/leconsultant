@@ -29,3 +29,4 @@ Schedule::command('prospection:collecter')->dailyAt('05:30')->timezone('Africa/P
 
 // Paiements PayPlus abandonnés (03/12/2026) : vérifiés puis clos après l'expiration de la facture.
 Schedule::command('paiements:expirer')->everyFifteenMinutes()->withoutOverlapping(30);
+Schedule::command('prospection:suivi')->everyThirtyMinutes()->withoutOverlapping(30);

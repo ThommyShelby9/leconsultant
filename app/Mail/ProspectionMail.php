@@ -27,6 +27,7 @@ class ProspectionMail extends Mailable
             replyTo: array_filter([config('legal.editeur.email') ? new Address((string) config('legal.editeur.email'), 'Le Consultant') : null]),
             subject: $this->relance ? "{$nom} : {$this->total} appels d'offres ouverts en ce moment au Bénin"
                 : "{$nom} : recevez chaque matin les appels d'offres du Bénin",
+            tags: ['prospection'], // regroupées dans les statistiques Brevo
         );
     }
 

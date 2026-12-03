@@ -47,6 +47,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.role')->group(function
         Route::get('{id}', 'voir')->whereNumber('id')->name('voir');
         Route::post('/', 'creer')->middleware('throttle:30,1')->name('creer');
         Route::get('doublons', 'doublons')->name('doublons');
+        Route::post('suivi', 'suivi')->middleware('throttle:6,1')->name('suivi');
         Route::post('doublons/fusionner', 'fusionner')->name('fusionner');
         Route::post('doublons/distincts', 'distincts')->name('distincts');
         Route::post('{id}/contact', 'contact')->whereNumber('id')->name('contact');

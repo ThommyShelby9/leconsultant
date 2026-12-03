@@ -15,6 +15,39 @@
         <div class="kpi"><div class="v">{{ $kpi['inscrits'] }}</div><div class="l">devenues clientes</div></div>
     </div>
 
+    @php($r = $resultats)
+    @php($pct = fn ($n) => $r->envoyes ? round(100 * $n / $r->envoyes) . ' %' : '—')
+    <div class="form-card" style="max-width:1200px;margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">Résultats des e-mails</h2>
+            <form method="POST" action="{{ route('admin.prospection.suivi') }}">@csrf<button class="btn btn-outline btn-sm" type="submit">Actualiser le suivi</button>
+                <span class="muted small">{{ $r->suivi_le ? 'mis à jour ' . \Carbon\Carbon::parse($r->suivi_le)->diffForHumans() : 'jamais actualisé' }} · automatique toutes les 30 min</span></form>
+        </div>
+        <div class="kpis" style="margin-top:12px">
+            <div class="kpi"><div class="v">{{ (int) $r->envoyes }}</div><div class="l">e-mails envoyés</div></div>
+            <div class="kpi"><div class="v">{{ (int) $r->remis }}</div><div class="l">remis · {{ $pct($r->remis) }}</div></div>
+            <div class="kpi"><div class="v">{{ (int) $r->ouverts }}</div><div class="l">ouverts · {{ $pct($r->ouverts) }} <span title="Indicatif : certaines messageries bloquent ou simulent l'ouverture">ⓘ</span></div></div>
+            <div class="kpi"><div class="v">{{ (int) $r->cliques }}</div><div class="l">ont cliqué sur « Créer mon alerte » · {{ $pct($r->cliques) }}</div></div>
+            <div class="kpi"><div class="v" style="color:#15803d">{{ (int) $r->clients }}</div><div class="l">devenus clients</div></div>
+            <div class="kpi"><div class="v" style="{{ ($r->rejetes + $r->spams) ? 'color:var(--red-strong)' : '' }}">{{ (int) $r->rejetes + (int) $r->spams }}</div><div class="l">rejetés ou spam · {{ (int) $r->desinscrits }} désinscrit(s)</div></div>
+        </div>
+        @if ($envois->count())
+            <details @if ($envois->count() <= 10) open @endif><summary class="small" style="cursor:pointer;margin-top:8px">Détail des {{ $envois->count() }} derniers e-mails</summary>
+            <div class="table-wrap" style="margin-top:8px"><table class="table">
+                <thead><tr><th>Envoyé</th><th>Entreprise</th><th>Remis</th><th>Ouvert</th><th>Clic</th><th>Résultat</th></tr></thead>
+                <tbody>@foreach ($envois as $x)
+                    @php($clic = $x->clic_le ?: (($x->pclic && $x->pclic >= $x->sent_at) ? $x->pclic : null))
+                    <tr><td class="small">{{ \Carbon\Carbon::parse($x->sent_at)->translatedFormat('d M H:i') }}<div class="muted">{{ $x->type === 'premier' ? 'présentation' : 'rappel' }}</div></td>
+                        <td class="small"><a href="{{ route('admin.prospection.voir', $x->prospect_id) }}">{{ $x->raison_sociale }}</a><div class="muted">{{ $x->email }}</div></td>
+                        <td class="small">{!! $x->delivre_le ? '<span style="color:#15803d">✓</span> ' . \Carbon\Carbon::parse($x->delivre_le)->format('H:i') : ($x->rejet ? '<span style="color:var(--red-strong)">✗</span>' : '<span class="muted">…</span>') !!}</td>
+                        <td class="small">{!! $x->ouvert_le ? '<span style="color:#15803d">✓</span> ' . \Carbon\Carbon::parse($x->ouvert_le)->translatedFormat('d M H:i') . ($x->ouvertures > 1 ? ' (×' . $x->ouvertures . ')' : '') : '<span class="muted">—</span>' !!}</td>
+                        <td class="small">{!! $clic ? '<span style="color:#15803d;font-weight:bold">✓</span> ' . \Carbon\Carbon::parse($clic)->translatedFormat('d M H:i') : '<span class="muted">—</span>' !!}</td>
+                        <td class="small">@if ($x->pstatut === 'inscrit')<span class="badge badge-green">Client</span>@elseif ($x->pstatut === 'desinscrit')<span class="badge badge-red">Désinscrit</span>@elseif ($x->spam_le)<span class="badge badge-red">Signalé spam</span>@elseif ($x->rejet)<span class="badge badge-red" title="{{ $x->rejet }}">Rejeté</span>@elseif ($clic)<span class="badge badge-green">Intéressé</span>@else<span class="muted">en attente</span>@endif</td></tr>
+                @endforeach</tbody>
+            </table></div></details>
+        @endif
+    </div>
+
     <div class="form-card" style="max-width:980px;margin-bottom:18px">
         <h2 style="margin-top:0">Ajouter une entreprise</h2>
         <form method="POST" action="{{ route('admin.prospection.creer') }}" class="toolbar">@csrf
