@@ -92,10 +92,8 @@ class PaymentService
             ]);
 
             // 3. Formater le numéro de téléphone (ajouter indicatif pays)
-            $cleanPhone = preg_replace('/[^0-9]/', '', $customerPhone);
-            if (!preg_match('/^(22[0-9]|23[0-9])/', $cleanPhone)) {
-                $cleanPhone = '229' . $cleanPhone; // Ajouter 229 pour Bénin
-            }
+            // Numéro béninois normalisé (229 + 10 chiffres) ; les formulaires refusent déjà les autres pays.
+            $cleanPhone = \App\Support\Telephone::benin($customerPhone) ?? preg_replace('/[^0-9]/', '', $customerPhone);
 
             // 4. Préparer le payload selon la documentation PayPlus
             $itemName = $type === 'subscription' ? 'Abonnement LeConsultant' : 'Formation LeConsultant';

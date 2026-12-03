@@ -12,7 +12,7 @@
                     <td>{{ $p->type === 'subscription' ? 'Abonnement' : ($p->type === 'formation' ? 'Formation' : $p->type) }}</td>
                     <td>{{ number_format((float) $p->amount, 0, ',', ' ') }} F</td>
                     <td class="small">{{ $p->reference }}</td>
-                    <td>@php($st = ['COMPLETED' => ['Payé', 'badge-green'], 'PENDING' => ['En attente', 'badge-amber'], 'FAILED' => ['Échoué', 'badge-red']][$p->status] ?? [$p->status, 'badge-gray'])<span class="badge {{ $st[1] }}">{{ $st[0] }}</span></td>
+                    <td>@php($st = ['COMPLETED' => ['Payé', 'badge-green'], 'PENDING' => ['En attente', 'badge-amber'], 'FAILED' => ['Échoué', 'badge-red'], 'EXPIRED' => ['Expiré (non payé)', 'badge-gray']][$p->status] ?? [$p->status, 'badge-gray'])<span class="badge {{ $st[1] }}">{{ $st[0] }}</span></td>
                 </tr>
             @endforeach
             </tbody>

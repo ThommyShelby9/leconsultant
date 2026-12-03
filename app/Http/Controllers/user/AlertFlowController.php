@@ -225,8 +225,8 @@ class AlertFlowController extends Controller
         $data = $request->validate([
             'pack' => ['required', 'integer', Rule::in(self::packs()->pluck('id')->all())],
             'mois' => ['required', 'integer', Rule::in(array_keys(\App\Support\Tarifs::durees()))],
-            'telephone' => ['required', 'regex:/^\+?[0-9 ]{8,16}$/'],
-        ], ['telephone.regex' => 'Numéro Mobile Money invalide.']);
+            'telephone' => ['required', 'string', 'max:20', \App\Support\Telephone::regle()],
+        ]);
         $pack = Pack::findOrFail($data['pack']);
         // Montant toujours recalculé ici : jamais lu dans le formulaire.
         $montant = \App\Support\Tarifs::prix($pack, (int) $data['mois']);

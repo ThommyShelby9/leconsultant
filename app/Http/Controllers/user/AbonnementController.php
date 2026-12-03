@@ -39,7 +39,7 @@ class AbonnementController extends Controller
     /** Passage à la formule supérieure : on paie seulement la différence, au prorata des jours restants. */
     public function passage(\Illuminate\Http\Request $request)
     {
-        $data = $request->validate(['telephone' => ['required', 'regex:/^\+?[0-9 ]{8,16}$/']], ['telephone.regex' => 'Numéro Mobile Money invalide.']);
+        $data = $request->validate(['telephone' => ['required', 'string', 'max:20', \App\Support\Telephone::regle()]]);
         $devis = \App\Support\Tarifs::devisPassage(Auth::id());
         if (!$devis) {
             return redirect()->route('mesAbonnements')->with('error', 'Aucun passage de formule possible pour le moment.');

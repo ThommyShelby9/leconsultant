@@ -26,3 +26,6 @@ Schedule::command('relances:abonnement')->hourlyAt(15)->withoutOverlapping(30);
 // Prospection (02/12/2026) : la liste des entreprises des marchés publics est recueillie chaque nuit ; l'équipe saisit
 // les contacts et envoie les e-mails depuis l'administration.
 Schedule::command('prospection:collecter')->dailyAt('05:30')->timezone('Africa/Porto-Novo')->withoutOverlapping(120);
+
+// Paiements PayPlus abandonnés (03/12/2026) : vérifiés puis clos après l'expiration de la facture.
+Schedule::command('paiements:expirer')->everyFifteenMinutes()->withoutOverlapping(30);

@@ -40,7 +40,7 @@ class FormationTicketController extends Controller
         try {
             // Valider les données
             $request->validate([
-                'phone' => 'required|string|regex:/^[0-9]{8,15}$/',
+                'phone' => ['required', 'string', 'max:20', \App\Support\Telephone::regle()],
             ]);
 
             // Récupérer la formation
