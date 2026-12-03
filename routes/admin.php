@@ -39,6 +39,9 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/', 'index')->name('index');
         Route::get('{id}', 'voir')->whereNumber('id')->name('voir');
         Route::post('/', 'creer')->middleware('throttle:30,1')->name('creer');
+        Route::get('doublons', 'doublons')->name('doublons');
+        Route::post('doublons/fusionner', 'fusionner')->name('fusionner');
+        Route::post('doublons/distincts', 'distincts')->name('distincts');
         Route::post('{id}/contact', 'contact')->whereNumber('id')->name('contact');
         Route::post('{id}/envoyer', 'envoyer')->whereNumber('id')->middleware('throttle:20,1')->name('envoyer');
         Route::post('{id}/rejeter', 'rejeter')->whereNumber('id')->name('rejeter');

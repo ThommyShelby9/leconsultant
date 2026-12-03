@@ -32,7 +32,8 @@ class ProspectionController extends Controller
             'clics' => DB::table('prospects')->whereNotNull('clic_le')->count(),
             'inscrits' => (int) ($compte['inscrit'] ?? 0),
         ];
-        return view('adminView.prospection.index', compact('rows', 'statut', 'compte', 'kpi'));
+        $nbDoublons = count(app(\App\Services\Prospection\Doublons::class)->possibles());
+        return view('adminView.prospection.index', compact('rows', 'statut', 'compte', 'kpi', 'nbDoublons'));
     }
 
     public function voir(int $id)
@@ -97,5 +98,28 @@ class ProspectionController extends Controller
     {
         DB::table('prospects')->where('id', $id)->update(['statut' => 'rejete', 'updated_at' => now()]);
         return back()->with('msg-success', 'Entreprise écartée.');
+    }
+
+    // ── Doublons (03/12/2026) ──────────────────────────────────────────────────────────────────
+
+    public function doublons(\App\Services\Prospection\Doublons $doublons)
+    {
+        return view('adminView.prospection.doublons', ['paires' => $doublons->possibles()]);
+    }
+
+    /** Fusionne $autre dans $garde (l'équipe choisit la fiche à garder). */
+    public function fusionner(Request $request, \App\Services\Prospection\Doublons $doublons)
+    {
+        $d = $request->validate(['garde' => 'required|integer|exists:prospects,id', 'autre' => 'required|integer|exists:prospects,id|different:garde']);
+        $doublons->fusionner((int) $d['garde'], (int) $d['autre']);
+        return back()->with('msg-success', 'Fiches fusionnées : marchés, e-mails envoyés et coordonnées regroupés sur la fiche conservée.');
+    }
+
+    /** Deux entreprises aux noms proches mais différentes : plus proposées comme doublons. */
+    public function distincts(Request $request)
+    {
+        $d = $request->validate(['a' => 'required|integer', 'b' => 'required|integer']);
+        DB::table('prospects_distincts')->insertOrIgnore(['a_id' => min($d['a'], $d['b']), 'b_id' => max($d['a'], $d['b']), 'created_at' => now()]);
+        return back()->with('msg-success', 'Noté : ce sont deux entreprises différentes.');
     }
 }

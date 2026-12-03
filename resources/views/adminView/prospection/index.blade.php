@@ -3,7 +3,8 @@
 @section('content')
     @php($statuts = \App\Http\Controllers\ProspectionController::STATUTS)
     @php($natures = ['travaux', 'fournitures', 'services', 'prestations intellectuelles'])
-    <div class="page-title"><h1>Prospection des entreprises</h1></div>
+    <div class="page-title"><h1>Prospection des entreprises</h1>
+        <a class="btn {{ $nbDoublons ? 'btn-red' : 'btn-outline' }}" href="{{ route('admin.prospection.doublons') }}">Doublons possibles ({{ $nbDoublons }})</a></div>
     <p class="muted">Registre des entreprises : celles que vous ajoutez, et les titulaires de marchés publics recueillis chaque nuit sur le portail des marchés publics.
         Renseignez l'e-mail d'une entreprise puis envoyez-lui la présentation du Consultant ({{ config('prospection.par_jour') }} e-mails par jour au plus ;
         une adresse désinscrite ne reçoit plus rien).</p>
