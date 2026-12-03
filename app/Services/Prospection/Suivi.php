@@ -54,9 +54,6 @@ class Suivi
                     'rejet' => $rejet['event'] ?? null,
                 ]) + ['ouvertures' => $ouvertures, 'suivi_le' => now()];
                 DB::table('prospect_envois')->where('id', $env->id)->update($maj);
-                if (!empty($maj['clic_le'])) {
-                    DB::table('prospects')->where('id', $env->prospect_id)->whereNull('clic_le')->update(['clic_le' => $maj['clic_le']]);
-                }
                 if ($premier(['unsubscribed'])) {
                     DB::table('prospects_desinscrits')->insertOrIgnore(['email' => $email, 'created_at' => now()]);
                     DB::table('prospects')->where('id', $env->prospect_id)->update(['statut' => 'desinscrit', 'updated_at' => now()]);

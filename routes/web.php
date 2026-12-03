@@ -54,7 +54,11 @@ Route::get('relances/arreter/{user}', function (int $user) {
 // Prospection des entreprises des marchés publics (02/12/2026) : clic sur « Créer mon alerte » (suivi), désinscription
 // définitive en un clic (lien et en-tête List-Unsubscribe).
 Route::get('p/{token}', function (string $token) {
-    \Illuminate\Support\Facades\DB::table('prospects')->where('token', $token)->whereNull('clic_le')->update(['clic_le' => now()]);
+    // Clic noté et classé : vrai clic (navigateur) ou passage automatique (antivirus, aperçu de lien) — 03/12/2026.
+    $p = \Illuminate\Support\Facades\DB::table('prospects')->where('token', $token)->first(['id']);
+    if ($p) {
+        rescue(fn () => app(\App\Services\Prospection\Clic::class)->noter($p, request()), null, false);
+    }
     return redirect()->to(route('alerte') . '?utm_source=prospection&utm_medium=email&utm_campaign=marches-publics');
 })->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:30,1')->name('prospection.clic');
 Route::match(['get', 'post'], 'prospection/stop/{token}', function (string $token) {

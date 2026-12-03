@@ -34,14 +34,15 @@
         @if ($envois->count())
             <details @if ($envois->count() <= 10) open @endif><summary class="small" style="cursor:pointer;margin-top:8px">Détail des {{ $envois->count() }} derniers e-mails</summary>
             <div class="table-wrap" style="margin-top:8px"><table class="table">
-                <thead><tr><th>Envoyé</th><th>Entreprise</th><th>Remis</th><th>Ouvert</th><th>Clic</th><th>Résultat</th></tr></thead>
+                <thead><tr><th>Envoyé</th><th>Entreprise</th><th>Remis</th><th>Ouvert</th><th>Clic sur « Créer mon alerte »</th><th>Résultat</th></tr></thead>
                 <tbody>@foreach ($envois as $x)
-                    @php($clic = $x->clic_le ?: (($x->pclic && $x->pclic >= $x->sent_at) ? $x->pclic : null))
+                    @php($clic = ($x->pclic && $x->pclic >= $x->sent_at) ? $x->pclic : null)
                     <tr><td class="small">{{ \Carbon\Carbon::parse($x->sent_at)->translatedFormat('d M H:i') }}<div class="muted">{{ $x->type === 'premier' ? 'présentation' : 'rappel' }}</div></td>
                         <td class="small"><a href="{{ route('admin.prospection.voir', $x->prospect_id) }}">{{ $x->raison_sociale }}</a><div class="muted">{{ $x->email }}</div></td>
                         <td class="small">{!! $x->delivre_le ? '<span style="color:#15803d">✓</span> ' . \Carbon\Carbon::parse($x->delivre_le)->format('H:i') : ($x->rejet ? '<span style="color:var(--red-strong)">✗</span>' : '<span class="muted">…</span>') !!}</td>
                         <td class="small">{!! $x->ouvert_le ? '<span style="color:#15803d">✓</span> ' . \Carbon\Carbon::parse($x->ouvert_le)->translatedFormat('d M H:i') . ($x->ouvertures > 1 ? ' (×' . $x->ouvertures . ')' : '') : '<span class="muted">—</span>' !!}</td>
-                        <td class="small">{!! $clic ? '<span style="color:#15803d;font-weight:bold">✓</span> ' . \Carbon\Carbon::parse($clic)->translatedFormat('d M H:i') : '<span class="muted">—</span>' !!}</td>
+                        <td class="small">@if ($clic)<span style="color:#15803d;font-weight:bold">✓ a cliqué</span> {{ \Carbon\Carbon::parse($clic)->translatedFormat('d M H:i') }}{{ $x->clics_reels > 1 ? ' (×' . $x->clics_reels . ')' : '' }}<div class="muted">{{ $x->appareil }}</div>@else<span class="muted">pas de clic</span>@endif
+                            @if ($x->clics_auto)<div class="muted" title="Antivirus, analyse de lien de la messagerie ou aperçu : ignorés">{{ $x->clics_auto }} passage(s) automatique(s) ignoré(s)</div>@endif</td>
                         <td class="small">@if ($x->pstatut === 'inscrit')<span class="badge badge-green">Client</span>@elseif ($x->pstatut === 'desinscrit')<span class="badge badge-red">Désinscrit</span>@elseif ($x->spam_le)<span class="badge badge-red">Signalé spam</span>@elseif ($x->rejet)<span class="badge badge-red" title="{{ $x->rejet }}">Rejeté</span>@elseif ($clic)<span class="badge badge-green">Intéressé</span>@else<span class="muted">en attente</span>@endif</td></tr>
                 @endforeach</tbody>
             </table></div></details>

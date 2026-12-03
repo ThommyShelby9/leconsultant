@@ -35,6 +35,17 @@
         @empty<tr><td colspan="3" class="empty">Aucun e-mail envoyé.</td></tr>@endforelse</tbody>
     </table></div>
 
+    <h2 style="margin-top:24px">Clics sur « Créer mon alerte »</h2>
+    <p class="muted small">Seuls les clics depuis un vrai navigateur comptent. Les passages d'antivirus, d'analyse de lien de la messagerie ou d'aperçu (WhatsApp, Facebook…) sont notés mais ignorés.</p>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Quand</th><th>Type</th><th>Appareil</th></tr></thead>
+        <tbody>@forelse ($clics as $c)
+            <tr><td class="small">{{ \Carbon\Carbon::parse($c->created_at)->translatedFormat('d M Y H:i:s') }}</td>
+                <td class="small">@if ($c->reel)<span class="badge badge-green">Vrai clic</span>@else<span class="badge">Automatique</span> <span class="muted">{{ $c->motif }}</span>@endif</td>
+                <td class="small">{{ $c->appareil ?: '—' }}</td></tr>
+        @empty<tr><td colspan="3" class="empty">Aucun clic pour l'instant.</td></tr>@endforelse</tbody>
+    </table></div>
+
     @if ($marches->count())
         <h2 style="margin-top:24px">Marchés publiés sur le portail</h2>
         <div class="table-wrap"><table class="table">

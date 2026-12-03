@@ -36,10 +36,12 @@ class ProspectionController extends Controller
         // Résultats des e-mails (suivi Brevo, 03/12/2026) : par e-mail envoyé.
         $e = DB::table('prospect_envois as e')->join('prospects as p', 'p.id', '=', 'e.prospect_id')->where('e.statut', 'envoye');
         $resultats = (clone $e)->selectRaw("count(*) envoyes, count(e.delivre_le) remis, count(e.ouvert_le) ouverts,
-            sum(case when e.clic_le is not null or (p.clic_le is not null and p.clic_le >= e.sent_at) then 1 else 0 end) cliques,
+            sum(case when p.clic_le is not null and p.clic_le >= e.sent_at then 1 else 0 end) cliques,
             count(e.rejet) rejetes, count(e.spam_le) spams, count(distinct case when p.statut = 'inscrit' then p.id end) clients,
             count(distinct case when p.statut = 'desinscrit' then p.id end) desinscrits, max(e.suivi_le) suivi_le")->first();
-        $envois = (clone $e)->orderByDesc('e.sent_at')->limit(30)->get(['e.*', 'p.raison_sociale', 'p.statut as pstatut', 'p.clic_le as pclic']);
+        $envois = (clone $e)->orderByDesc('e.sent_at')->limit(30)->get(['e.*', 'p.raison_sociale', 'p.statut as pstatut', 'p.clic_le as pclic', 'p.clics_reels',
+            DB::raw('(select count(*) from prospect_clics c where c.prospect_id = p.id and c.reel = 0) as clics_auto'),
+            DB::raw('(select appareil from prospect_clics c where c.prospect_id = p.id and c.reel = 1 order by c.id limit 1) as appareil')]);
         return view('adminView.prospection.index', compact('rows', 'statut', 'compte', 'kpi', 'nbDoublons', 'resultats', 'envois'));
     }
 
@@ -51,6 +53,7 @@ class ProspectionController extends Controller
             'p' => $p,
             'marches' => DB::table('prospect_marches')->where('prospect_id', $id)->orderByDesc('date_marche')->get(),
             'envois' => DB::table('prospect_envois')->where('prospect_id', $id)->orderByDesc('sent_at')->get(),
+            'clics' => DB::table('prospect_clics')->where('prospect_id', $id)->orderByDesc('id')->limit(50)->get(),
         ]);
     }
 
